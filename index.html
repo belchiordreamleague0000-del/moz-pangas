@@ -1,34 +1,304 @@
-<!doctype html><html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MOZ PANGAS | Loja online</title><style>
-:root{--green:#078b50;--dark:#075c39;--accent:#b9ef35;--bg:#f5f8f5;--ink:#17231c;--card:#fff}*{box-sizing:border-box}body{margin:0;font:15px/1.5 Arial,sans-serif;background:var(--bg);color:var(--ink)}button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;background:var(--green);color:white;font-weight:700}.wrap{max-width:1180px;margin:auto;padding:0 18px}.top{background:var(--dark);color:#fff;padding:8px;text-align:center;font-size:13px}.nav{background:white;position:sticky;top:0;z-index:5;box-shadow:0 2px 12px #0001}.navin{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}.logo{font-size:24px;font-weight:900;color:var(--dark);letter-spacing:-1px}.logo span{color:var(--green)}.navbtns{display:flex;gap:8px;flex-wrap:wrap}.outline{background:white;color:var(--dark);border:1px solid #cbd9ce}.hero{margin:20px auto;border-radius:18px;overflow:hidden;min-height:190px;background:linear-gradient(110deg,var(--dark),var(--green));color:white;display:flex;align-items:center;padding:30px;position:relative}.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}.hero.hasimg:after{content:'';position:absolute;inset:0;background:#002d1b66}.herotxt{position:relative;z-index:1;max-width:600px}.hero h1{font-size:clamp(27px,5vw,44px);line-height:1.08;margin:0 0 8px}.hero p{margin:0 0 14px}.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:28px 0 14px}.sectionhead h2{margin:0;font-size:23px}.muted{color:#68766d}.promos{display:flex;gap:14px;overflow:auto;padding-bottom:6px}.promo{min-width:210px;background:#e8f5e9;border-radius:14px;padding:16px;border:1px solid #d3e8d6}.promo b{display:block;font-size:17px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:15px}.product{background:white;border:1px solid #e7ece8;border-radius:15px;overflow:hidden;box-shadow:0 3px 12px #15351d08}.photos{height:190px;position:relative;background:#edf2ed;overflow:hidden}.photos img{width:100%;height:100%;object-fit:cover;display:none}.photos img.active{display:block;animation:fade .45s}@keyframes fade{from{opacity:.5}to{opacity:1}}.dots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:5px}.dots i{width:6px;height:6px;border-radius:50%;background:#ffffff99}.dots i.on{background:white}.pbody{padding:13px}.pbody h3{font-size:16px;margin:0 0 6px}.price{font-weight:900;color:var(--dark);font-size:19px}.old{text-decoration:line-through;color:#87918a;font-size:13px;margin-left:7px}.tag{display:inline-block;background:#e5f7df;color:#28632d;border-radius:20px;padding:3px 8px;font-size:11px;font-weight:bold;margin-bottom:7px}.pbody button{width:100%;margin-top:10px}.foot{background:#102d20;color:#e7f1e9;margin-top:40px;padding:32px 0}.footgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:22px}.foot h3{color:white;margin:0 0 8px}.foot p{margin:5px 0;color:#c8d7cc}.foot small{color:#aabbb0}.modal{display:none;position:fixed;inset:0;background:#0008;z-index:10;align-items:center;justify-content:center;padding:15px}.modal.show{display:flex}.panel{background:white;border-radius:16px;padding:20px;width:min(680px,100%);max-height:90vh;overflow:auto}.panel h2{margin-top:0}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fields .full{grid-column:1/-1}input,textarea,select{width:100%;padding:10px;border:1px solid #ccd8ce;border-radius:9px;background:white}label{font-size:13px;font-weight:700;display:block;margin-bottom:4px}.rowline{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid #edf0ed}.admin{display:none}.admin.show{display:block}.notice{background:#eff8ed;padding:12px;border-radius:10px;font-size:13px}.cartcount{background:var(--accent);color:#163a20;border-radius:20px;padding:2px 7px;margin-left:4px}@media(max-width:600px){.fields{grid-template-columns:1fr}.hero{padding:23px;min-height:175px}.photos{height:170px}}
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MOZ PANGAS | Loja online</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--green:#078b50;--dark:#075c39;--accent:#b9ef35;--bg:#f5f8f5;--ink:#17231c;--card:#fff}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 Arial,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;background:var(--green);color:white;font-weight:700}
+button:disabled{opacity:.6;cursor:wait}.wrap{max-width:1180px;margin:auto;padding:0 18px}
+.top{background:var(--dark);color:#fff;padding:8px;text-align:center;font-size:13px}
+.nav{background:white;position:sticky;top:0;z-index:5;box-shadow:0 2px 12px #0001}
+.navin{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}
+.logo{font-size:24px;font-weight:900;color:var(--dark);letter-spacing:-1px}.logo span{color:var(--green)}
+.navbtns{display:flex;gap:8px;flex-wrap:wrap}.outline{background:white;color:var(--dark);border:1px solid #cbd9ce}
+.hero{margin:20px auto;border-radius:18px;overflow:hidden;min-height:190px;background:linear-gradient(110deg,var(--dark),var(--green));color:white;display:flex;align-items:center;padding:30px;position:relative}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+.hero.hasimg:after{content:'';position:absolute;inset:0;background:#002d1b66}
+.herotxt{position:relative;z-index:1;max-width:600px}.hero h1{font-size:clamp(27px,5vw,44px);line-height:1.08;margin:0 0 8px}
+.hero p{margin:0 0 14px}.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:28px 0 14px}
+.sectionhead h2{margin:0;font-size:23px}.muted{color:#68766d}
+.promos{display:flex;gap:14px;overflow:auto;padding-bottom:6px}
+.promo{min-width:210px;background:#e8f5e9;border-radius:14px;padding:16px;border:1px solid #d3e8d6}
+.promo b{display:block;font-size:17px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:15px}
+.product{background:white;border:1px solid #e7ece8;border-radius:15px;overflow:hidden;box-shadow:0 3px 12px #15351d08;cursor:pointer}
+.photos{height:190px;position:relative;background:#edf2ed;overflow:hidden}.photos img{width:100%;height:100%;object-fit:cover;display:none}
+.photos img.active{display:block;animation:fade .45s}@keyframes fade{from{opacity:.5}to{opacity:1}}
+.dots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:5px}
+.dots i{width:6px;height:6px;border-radius:50%;background:#ffffff99}.dots i.on{background:white}
+.pbody{padding:13px}.pbody h3{font-size:16px;margin:0 0 6px}.price{font-weight:900;color:var(--dark);font-size:19px}
+.old{text-decoration:line-through;color:#87918a;font-size:13px;margin-left:7px}
+.tag{display:inline-block;background:#e5f7df;color:#28632d;border-radius:20px;padding:3px 8px;font-size:11px;font-weight:bold;margin-bottom:7px}
+.pbody button{width:100%;margin-top:10px;position:relative;z-index:1}
+.foot{background:#102d20;color:#e7f1e9;margin-top:40px;padding:32px 0}
+.footgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:22px}
+.foot h3{color:white;margin:0 0 8px}.foot p{margin:5px 0;color:#c8d7cc}.foot small{color:#aabbb0}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:10;align-items:center;justify-content:center;padding:15px}
+.modal.show{display:flex}.panel{background:white;border-radius:16px;padding:20px;width:min(680px,100%);max-height:90vh;overflow:auto}
+.panel h2{margin-top:0}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fields .full{grid-column:1/-1}
+input,textarea,select{width:100%;padding:10px;border:1px solid #ccd8ce;border-radius:9px;background:white}
+label{font-size:13px;font-weight:700;display:block;margin-bottom:4px}
+.rowline{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid #edf0ed}
+.admin{display:none}.admin.show{display:block}.notice{background:#eff8ed;padding:12px;border-radius:10px;font-size:13px}
+.cartcount{background:var(--accent);color:#163a20;border-radius:20px;padding:2px 7px;margin-left:4px}
+@media(max-width:600px){.fields{grid-template-columns:1fr}.hero{padding:23px;min-height:175px}.photos{height:170px}}
+.detailpanel{position:relative;background:#fff;border-radius:18px;width:min(920px,100%);max-height:94vh;overflow:auto;display:grid;grid-template-columns:1.05fr .95fr;box-shadow:0 18px 60px #0003}
+.detailclose{position:absolute;right:12px;top:12px;z-index:3;border-radius:50%;width:40px;height:40px;padding:0;background:#fff}
+.detailgallery{background:#f3f5f3;min-height:430px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px}
+.detailgallery>img{width:100%;height:390px;object-fit:contain}
+.detailthumbs{display:flex;gap:8px;overflow:auto;padding:10px}
+.detailthumbs img{width:48px;height:48px;object-fit:cover;border:2px solid transparent;border-radius:8px;cursor:pointer;background:white}
+.detailthumbs img.selected{border-color:var(--green)}
+.detailinfo{padding:34px 28px 24px}.detailbrand{font-size:11px;letter-spacing:1px;color:var(--green);font-weight:800}
+.detailinfo h2{font-size:27px;line-height:1.2;margin:12px 0}.detailrating{color:#75bd18;font-size:18px;margin:12px 0}
+.detailrating span{color:#7b857e;font-size:12px;margin-left:8px}.detailprice{font-size:29px;font-weight:900;margin:16px 0;color:#111}
+.detailprice del{font-size:15px;color:#858585;font-weight:400;margin-left:9px}
+.detailstock{font-size:12px;color:var(--green);padding:10px 0;border-top:1px solid #edf0ed;border-bottom:1px solid #edf0ed}
+.detailqty{display:flex;align-items:center;gap:15px;margin:18px 0}.detailqty span{margin-right:auto;font-weight:700}
+.detailqty button{width:38px;height:38px;padding:0;border-radius:50%}
+.detailactions{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:sticky;bottom:0;background:#fff;padding:10px 0}
+.detailactions button{border-radius:30px;min-height:52px}.detailactions .outline{border:1px solid #111;color:#111}
+.detailpayment{font-size:11px;color:#737d75;background:#f5f8f5;border-radius:9px;padding:10px;margin-top:8px}
+.editbtn{background:#edf7ef;color:var(--dark);border:1px solid #cfe4d3}
+@media(max-width:650px){.detailpanel{display:block;border-radius:0;max-height:100vh;height:100%;overflow:auto}
+.detailgallery{min-height:0;padding:8px 12px 4px}.detailgallery>img{height:43vh;min-height:250px}
+.detailinfo{padding:18px 18px 95px}.detailinfo h2{font-size:23px}.detailprice{font-size:27px}
+.detailactions{position:fixed;bottom:0;left:0;right:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px #0001;z-index:2}
+.detailclose{position:fixed;top:12px;right:12px}}
+</style>
+</head>
+<body>
+<div class="top" id="topline">Atendimento em Maputo • Encomendas simples e seguras</div>
+<header class="nav"><div class="wrap navin"><div class="logo">MOZ <span>PANGAS</span></div>
+<div class="navbtns"><button class="outline" onclick="openModal('register')">Criar cadastro</button>
+<button onclick="openModal('cart')">Carrinho <span class="cartcount" id="count">0</span></button></div></div></header>
+<main class="wrap">
+<section class="hero" id="hero"><img id="heroimg" alt="Banner da loja"><div class="herotxt">
+<h1 id="herotitle">Boas compras. Boas escolhas.</h1><p id="herosub">Descubra produtos seleccionados para o seu dia a dia.</p>
+<button onclick="document.getElementById('catalogo').scrollIntoView({behavior:'smooth'})">Explorar produtos</button></div></section>
+<section id="promosec"><div class="sectionhead"><h2>Ofertas em destaque</h2><span class="muted">Oportunidades especiais</span></div><div class="promos" id="promos"></div></section>
+<section id="catalogo"><div class="sectionhead"><h2>Todos os produtos</h2><span class="muted" id="prodcount"></span></div><div class="grid" id="products"></div></section>
+</main>
+<footer class="foot"><div class="wrap footgrid">
+<div><h3>MOZ PANGAS</h3><p>Escolhas práticas, atendimento próximo.</p><p>Maputo, Moçambique</p></div>
+<div><h3>Atendimento</h3><p id="footphone">WhatsApp: configure na gestão da loja</p><p>Encomendas e apoio ao cliente</p></div>
+<div><h3>Informações</h3><p>Política de pagamento</p><p>Termos e condições</p><p>Privacidade e dados</p></div>
+<div><h3>Dados institucionais</h3><p id="legaltext">Espaço para inserir NUIT, alvará, registo e licenças aplicáveis.</p>
+<small>Os dados legais devem ser preenchidos apenas com informação verdadeira e verificável.</small></div></div>
+<div class="wrap" style="border-top:1px solid #ffffff22;margin-top:22px;padding-top:15px"><small>© <span id="year"></span> MOZ PANGAS. Todos os direitos reservados.</small></div></footer>
 
-/* Detalhe de produto inspirado na experiência mobile de lojas profissionais */
-.detailpanel{position:relative;background:#fff;border-radius:18px;width:min(920px,100%);max-height:94vh;overflow:auto;display:grid;grid-template-columns:1.05fr .95fr;box-shadow:0 18px 60px #0003}.detailclose{position:absolute;right:12px;top:12px;z-index:3;border-radius:50%;width:40px;height:40px;padding:0;background:#fff}.detailgallery{background:#f3f5f3;min-height:430px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px}.detailgallery>img{width:100%;height:390px;object-fit:contain}.detailthumbs{display:flex;gap:8px;overflow:auto;padding:10px}.detailthumbs img{width:48px;height:48px;object-fit:cover;border:2px solid transparent;border-radius:8px;cursor:pointer;background:white}.detailthumbs img.selected{border-color:var(--green)}.detailinfo{padding:34px 28px 24px}.detailbrand{font-size:11px;letter-spacing:1px;color:var(--green);font-weight:800}.detailinfo h2{font-size:27px;line-height:1.2;margin:12px 0}.detailrating{color:#75bd18;font-size:18px;margin:12px 0}.detailrating span{color:#7b857e;font-size:12px;margin-left:8px}.detailprice{font-size:29px;font-weight:900;margin:16px 0;color:#111}.detailprice del{font-size:15px;color:#858585;font-weight:400;margin-left:9px}.detailstock{font-size:12px;color:var(--green);padding:10px 0;border-top:1px solid #edf0ed;border-bottom:1px solid #edf0ed}.detailqty{display:flex;align-items:center;gap:15px;margin:18px 0}.detailqty span{margin-right:auto;font-weight:700}.detailqty button{width:38px;height:38px;padding:0;border-radius:50%}.detailactions{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:sticky;bottom:0;background:#fff;padding:10px 0}.detailactions button{border-radius:30px;min-height:52px}.detailactions .outline{border:1px solid #111;color:#111}.detailpayment{font-size:11px;color:#737d75;background:#f5f8f5;border-radius:9px;padding:10px;margin-top:8px}.product{cursor:pointer}.product .pbody button{position:relative;z-index:1}.editbtn{background:#edf7ef;color:var(--dark);border:1px solid #cfe4d3}
-@media(max-width:650px){.detailpanel{display:block;border-radius:0;max-height:100vh;height:100%;overflow:auto}.detailgallery{min-height:0;padding:8px 12px 4px}.detailgallery>img{height:43vh;min-height:250px}.detailinfo{padding:18px 18px 95px}.detailinfo h2{font-size:23px}.detailprice{font-size:27px}.detailactions{position:fixed;bottom:0;left:0;right:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px #0001;z-index:2}.detailclose{position:fixed;top:12px;right:12px}}
-</style></head><body><div class="top" id="topline">Atendimento em Maputo • Encomendas simples e seguras</div><header class="nav"><div class="wrap navin"><div class="logo">MOZ <span>PANGAS</span></div><div class="navbtns"><button class="outline" onclick="openModal('register')">Criar cadastro</button><button onclick="openModal('cart')">Carrinho <span class="cartcount" id="count">0</span></button></div></div></header><main class="wrap"><section class="hero" id="hero"><img id="heroimg"><div class="herotxt"><h1 id="herotitle">Boas compras. Boas escolhas.</h1><p id="herosub">Descubra produtos seleccionados para o seu dia a dia.</p><button onclick="document.getElementById('catalogo').scrollIntoView({behavior:'smooth'})">Explorar produtos</button></div></section><section id="promosec"><div class="sectionhead"><h2>Ofertas em destaque</h2><span class="muted">Oportunidades especiais</span></div><div class="promos" id="promos"></div></section><section id="catalogo"><div class="sectionhead"><h2>Todos os produtos</h2><span class="muted" id="prodcount"></span></div><div class="grid" id="products"></div></section></main><footer class="foot"><div class="wrap footgrid"><div><h3>MOZ PANGAS</h3><p>Escolhas práticas, atendimento próximo.</p><p>Maputo, Moçambique</p></div><div><h3>Atendimento</h3><p id="footphone">WhatsApp: configure na gestão da loja</p><p>Encomendas e apoio ao cliente</p></div><div><h3>Informações</h3><p>Política de pagamento</p><p>Termos e condições</p><p>Privacidade e dados</p></div><div><h3>Dados institucionais</h3><p id="legaltext">Espaço para inserir NUIT, alvará, registo e licenças aplicáveis.</p><small>Os dados legais devem ser preenchidos apenas com informação verdadeira e verificável.</small></div></div><div class="wrap" style="border-top:1px solid #ffffff22;margin-top:22px;padding-top:15px"><small>© <span id="year"></span> MOZ PANGAS. Todos os direitos reservados.</small></div></footer>
-<div class="modal" id="productdetail"><div class="detailpanel"><button class="detailclose outline" onclick="closeModal('productdetail')">✕</button><div class="detailgallery"><img id="detailmain" alt="Fotografia do produto"><div id="detailthumbs" class="detailthumbs"></div></div><div class="detailinfo"><div class="detailbrand">MOZ PANGAS • PRODUTO SELECCIONADO</div><h2 id="detailname"></h2><div class="detailrating" id="detailrating">★★★★★ <span>Produto seleccionado</span></div><div class="detailprice" id="detailprice"></div><p id="detaildesc" class="muted"></p><div class="detailstock">✓ Encomenda sujeita à confirmação de disponibilidade</div><div class="detailqty"><span>Quantidade</span><button class="outline" onclick="detailQty(-1)">−</button><b id="detailqty">1</b><button class="outline" onclick="detailQty(1)">+</button></div><div class="detailactions"><button class="outline" onclick="detailAddToCart()">Comprar</button><button onclick="detailBuyNow()">Compre Agora</button></div><p class="detailpayment">Pagamento presencial, preferencialmente IZI ou BCI. M-Pesa apenas depois de receber o produto. Sem pagamento antecipado.</p></div></div></div>
-<div class="modal" id="register"><div class="panel"><div class="sectionhead"><h2>Cadastro de cliente</h2><button class="outline" onclick="closeModal('register')">Fechar</button></div><form id="regform"><div class="fields"><div><label>Primeiro nome *</label><input name="firstName" required></div><div><label>Último nome *</label><input name="lastName" required></div><div><label>Telefone *</label><input name="phone" required></div><div><label>E-mail</label><input name="email" type="email"></div><div><label>Província</label><input name="province"></div><div><label>Distrito</label><input name="district"></div><div><label>Bairro</label><input name="neighborhood"></div><div><label>Endereço</label><input name="address"></div><div class="full"><label><input type="checkbox" name="consent" required style="width:auto"> Aceito a utilização dos meus dados para atendimento e gestão de encomendas.</label></div></div><p class="muted" id="regstatus">Os dados serão enviados para a folha de clientes quando a ligação estiver configurada.</p><button type="submit">Enviar cadastro</button></form></div></div>
-<div class="modal" id="cart"><div class="panel"><div class="sectionhead"><h2>O meu carrinho</h2><button class="outline" onclick="closeModal('cart')">Fechar</button></div><div id="cartitems"></div><div class="rowline"><b>Total indicativo</b><b id="total">0 MT</b></div><p class="notice">Pagamento presencial, preferencialmente IZI ou BCI. Se escolher M-Pesa, a transferência será feita apenas depois de receber o produto. Não é necessário pagar antecipadamente.</p><button style="width:100%" onclick="checkout()">Finalizar pelo WhatsApp</button></div></div>
-<div class="modal" id="admin"><div class="panel"><div class="sectionhead"><h2>Gestão da MOZ PANGAS</h2><button class="outline" onclick="closeModal('admin')">Fechar</button></div><div id="login"><label>PIN de gestão</label><input id="pin" type="password"><button onclick="login()">Entrar</button><p class="muted">No primeiro acesso, define um PIN para este navegador.</p></div><div class="admin" id="adminbody"><div class="sectionhead"><h3>Identidade e apresentação</h3></div><div class="fields"><div><label>Cor principal</label><input type="color" id="c1" value="#078b50"></div><div><label>Cor escura</label><input type="color" id="c2" value="#075c39"></div><div><label>Cor de destaque</label><input type="color" id="c3" value="#b9ef35"></div><div><label>Texto superior</label><input id="topedit"></div><div class="full"><label>Título do banner</label><input id="titleedit"></div><div class="full"><label>Texto do banner</label><input id="subedit"></div><div class="full"><label>Imagem do banner (ficheiro)</label><input id="bannerfile" type="file" accept="image/*"></div><div><label>WhatsApp (258...)</label><input id="waedit" placeholder="2588XXXXXXXX"></div><div><label>Texto institucional / NUIT / licenças</label><input id="legaledit" placeholder="Preencher apenas dados oficiais"></div><div class="full"><label>Ligação Google Apps Script para guardar cadastros</label><input id="endpoint" placeholder="https://script.google.com/macros/s/.../exec"></div></div><button onclick="saveSettings()" style="margin-top:12px">Guardar apresentação</button><hr><h3>Adicionar produto</h3><div class="fields"><div><label>Nome *</label><input id="pn"></div><div><label>Categoria</label><input id="pc"></div><div><label>Preço (MT) *</label><input id="pp" type="number" min="0"></div><div><label>Preço promocional (MT)</label><input id="ps" type="number" min="0"></div><div class="full"><label>Descrição</label><textarea id="pd" rows="2"></textarea></div><div class="full"><label>Fotografias (selecciona várias; rodam automaticamente)</label><input id="pimgs" type="file" accept="image/*" multiple></div></div><button id="saveproductbtn" onclick="addProduct()">Adicionar produto</button><h3>Promoção / faixa de destaque</h3><div class="fields"><div><label>Título</label><input id="promon"></div><div><label>Descrição curta</label><input id="promod"></div></div><button onclick="addPromo()">Adicionar promoção</button><hr><h3>Produtos publicados</h3><div id="adminproducts"></div><button class="outline" onclick="logout()">Terminar sessão</button></div></div></div>
+<div class="modal" id="productdetail"><div class="detailpanel">
+<button class="detailclose outline" onclick="closeModal('productdetail')">✕</button>
+<div class="detailgallery"><img id="detailmain" alt="Fotografia do produto"><div id="detailthumbs" class="detailthumbs"></div></div>
+<div class="detailinfo"><div class="detailbrand">MOZ PANGAS • PRODUTO SELECCIONADO</div><h2 id="detailname"></h2>
+<div class="detailrating" id="detailrating">★★★★★ <span>Produto seleccionado</span></div><div class="detailprice" id="detailprice"></div>
+<p id="detaildesc" class="muted"></p><div class="detailstock">✓ Encomenda sujeita à confirmação de disponibilidade</div>
+<div class="detailqty"><span>Quantidade</span><button class="outline" onclick="detailQty(-1)">−</button><b id="detailqty">1</b><button class="outline" onclick="detailQty(1)">+</button></div>
+<div class="detailactions"><button class="outline" onclick="detailAddToCart()">Comprar</button><button onclick="detailBuyNow()">Compre Agora</button></div>
+<p class="detailpayment">Pagamento presencial, preferencialmente IZI ou BCI. M-Pesa apenas depois de receber o produto. Sem pagamento antecipado.</p></div></div></div>
+
+<div class="modal" id="register"><div class="panel"><div class="sectionhead"><h2>Cadastro de cliente</h2><button class="outline" onclick="closeModal('register')">Fechar</button></div>
+<form id="regform"><div class="fields"><div><label>Primeiro nome *</label><input name="firstName" required></div>
+<div><label>Último nome *</label><input name="lastName" required></div><div><label>Telefone *</label><input name="phone" required></div>
+<div><label>E-mail</label><input name="email" type="email"></div><div><label>Província</label><input name="province"></div>
+<div><label>Distrito</label><input name="district"></div><div><label>Bairro</label><input name="neighborhood"></div>
+<div><label>Endereço</label><input name="address"></div>
+<div class="full"><label><input type="checkbox" name="consent" required style="width:auto"> Aceito a utilização dos meus dados para atendimento e gestão de encomendas.</label></div></div>
+<p class="muted" id="regstatus">Os dados serão enviados para a folha de clientes quando a ligação estiver configurada.</p><button type="submit">Enviar cadastro</button></form></div></div>
+
+<div class="modal" id="cart"><div class="panel"><div class="sectionhead"><h2>O meu carrinho</h2><button class="outline" onclick="closeModal('cart')">Fechar</button></div>
+<div id="cartitems"></div><div class="rowline"><b>Total indicativo</b><b id="total">0 MT</b></div>
+<p class="notice">Pagamento presencial, preferencialmente IZI ou BCI. Se escolher M-Pesa, a transferência será feita apenas depois de receber o produto. Não é necessário pagar antecipadamente.</p>
+<button style="width:100%" onclick="checkout()">Finalizar pelo WhatsApp</button></div></div>
+
+<div class="modal" id="admin"><div class="panel"><div class="sectionhead"><h2>Gestão da MOZ PANGAS</h2><button class="outline" onclick="closeModal('admin')">Fechar</button></div>
+<div id="login"></div><div class="admin" id="adminbody">
+<div class="sectionhead"><h3>Identidade e apresentação</h3></div><div class="fields">
+<div><label>Cor principal</label><input type="color" id="c1" value="#078b50"></div><div><label>Cor escura</label><input type="color" id="c2" value="#075c39"></div>
+<div><label>Cor de destaque</label><input type="color" id="c3" value="#b9ef35"></div><div><label>Texto superior</label><input id="topedit"></div>
+<div class="full"><label>Título do banner</label><input id="titleedit"></div><div class="full"><label>Texto do banner</label><input id="subedit"></div>
+<div class="full"><label>Imagem do banner (ficheiro)</label><input id="bannerfile" type="file" accept="image/*"></div>
+<div><label>WhatsApp (258...)</label><input id="waedit" placeholder="2588XXXXXXXX"></div>
+<div><label>Texto institucional / NUIT / licenças</label><input id="legaledit" placeholder="Preencher apenas dados oficiais"></div>
+<div class="full"><label>Ligação Google Apps Script para guardar cadastros</label><input id="endpoint" placeholder="https://script.google.com/macros/s/.../exec"></div></div>
+<button onclick="saveSettings()" style="margin-top:12px">Guardar apresentação</button><hr>
+<h3>Adicionar produto</h3><div class="fields"><div><label>Nome *</label><input id="pn"></div><div><label>Categoria</label><input id="pc"></div>
+<div><label>Preço (MT) *</label><input id="pp" type="number" min="0" step="0.01"></div>
+<div><label>Preço promocional (MT)</label><input id="ps" type="number" min="0" step="0.01"></div>
+<div class="full"><label>Descrição</label><textarea id="pd" rows="2"></textarea></div>
+<div class="full"><label>Fotografias (selecciona várias; até 8)</label><input id="pimgs" type="file" accept="image/*" multiple></div></div>
+<button id="saveproductbtn" onclick="addProduct()">Adicionar produto</button>
+<h3>Promoção / faixa de destaque</h3><div class="fields"><div><label>Título</label><input id="promon"></div><div><label>Descrição curta</label><input id="promod"></div></div>
+<button onclick="addPromo()">Adicionar promoção</button><hr><h3>Produtos publicados</h3><div id="adminproducts"></div>
+<button class="outline" onclick="logout()">Terminar sessão</button></div></div></div>
+<div style="position:fixed;bottom:10px;right:10px;z-index:4"><button class="outline" onclick="openModal('admin')" title="Gestão">⚙ Gestão</button></div>
+
 <script>
-const $=id=>document.getElementById(id);let products=JSON.parse(localStorage.mpProducts||'[]'),cart=JSON.parse(localStorage.mpCart||'[]'),promos=JSON.parse(localStorage.mpPromos||'[]'),settings=JSON.parse(localStorage.mpSettings||'{}');let pinHash=localStorage.mpPin||'';const money=n=>Number(n||0).toLocaleString('pt-MZ')+' MT';function persist(){localStorage.mpProducts=JSON.stringify(products);localStorage.mpCart=JSON.stringify(cart);localStorage.mpPromos=JSON.stringify(promos);localStorage.mpSettings=JSON.stringify(settings)}function openModal(id){$(id).classList.add('show')}function closeModal(id){$(id).classList.remove('show')}
-function render(){ $('products').innerHTML=products.map((p,i)=>`<article class="product"><div class="photos" data-i="${i}" onclick="openProduct(${i})">${(p.images||[]).map((src,j)=>`<img src="${src}" class="${j===0?'active':''}">`).join('')}${(p.images||[]).length>1?'<div class="dots">'+p.images.map((_,j)=>`<i class="${j===0?'on':''}"></i>`).join('')+'</div>':''}</div><div class="pbody">${p.sale?'<span class="tag">OFERTA</span>':''}<h3 onclick="openProduct(${i})" style="cursor:pointer">${esc(p.name)}</h3><div class="price">${money(p.sale||p.price)} ${p.sale?`<span class="old">${money(p.price)}</span>`:''}</div><p class="muted">${esc(p.desc||p.category||'')}</p><button onclick="addCart(${i})">Adicionar ao carrinho</button></div></article>`).join('')||'<p class="muted">Ainda não há produtos. A loja está pronta para receber o teu catálogo.</p>'; $('prodcount').textContent=products.length+' produtos';$('promos').innerHTML=promos.map(x=>`<div class="promo"><b>${esc(x.name)}</b><span>${esc(x.desc)}</span></div>`).join('')||'<div class="promo">As próximas oportunidades especiais estarão aqui.</div>'; $('count').textContent=cart.reduce((s,x)=>s+x.qty,0);renderCart();$('adminproducts').innerHTML=products.map((p,i)=>`<div class="rowline"><span>${esc(p.name)} — ${money(p.price)}</span><span><button class="editbtn" onclick="editProduct(${i})">Editar</button> <button onclick="delProduct(${i})">Remover</button></span></div>`).join('')}
-function rotate(){document.querySelectorAll('.photos').forEach(el=>{let imgs=[...el.querySelectorAll('img')];if(imgs.length<2)return;let n=imgs.findIndex(x=>x.classList.contains('active'));imgs[n].classList.remove('active');imgs[(n+1)%imgs.length].classList.add('active');let dots=[...el.querySelectorAll('.dots i')];if(dots.length){dots[n].classList.remove('on');dots[(n+1)%dots.length].classList.add('on')}})}setInterval(rotate,2600);
-function addCart(i){let found=cart.find(x=>x.id===products[i].id);if(found)found.qty++;else cart.push({id:products[i].id,qty:1});persist();render();openModal('cart')}function renderCart(){let rows=cart.map(x=>{let p=products.find(y=>y.id===x.id);return p?`<div class="rowline"><span>${esc(p.name)}<br><small>${money(p.sale||p.price)} cada</small></span><span><button onclick="qty('${p.id}',-1)">−</button> ${x.qty} <button onclick="qty('${p.id}',1)">+</button></span><b>${money((p.sale||p.price)*x.qty)}</b></div>`:''}).join('');$('cartitems').innerHTML=rows||'<p class="muted">O carrinho está vazio.</p>';let sum=cart.reduce((s,x)=>{let p=products.find(y=>y.id===x.id);return s+(p?(p.sale||p.price)*x.qty:0)},0);$('total').textContent=money(sum)}function qty(id,d){let x=cart.find(y=>y.id===id);if(x)x.qty+=d;cart=cart.filter(x=>x.qty>0);persist();render()}function checkout(){if(!cart.length)return alert('Adiciona produtos ao carrinho.');let wa=(settings.wa||'').replace(/\D/g,'');if(!wa)return alert('O WhatsApp ainda não foi configurado na Gestão da loja.');let lines=cart.map(x=>{let p=products.find(y=>y.id===x.id);return `${p.name} x${x.qty} = ${money((p.sale||p.price)*x.qty)}`});let total=cart.reduce((s,x)=>{let p=products.find(y=>y.id===x.id);return s+(p?(p.sale||p.price)*x.qty:0)},0);let msg='Olá, MOZ PANGAS! Quero fazer esta encomenda:\n'+lines.join('\n')+'\nTotal indicativo: '+money(total)+'\nNome: [meu nome]\nLocal de entrega/recolha: [indicar]\nConfirmam disponibilidade?';window.open('https://wa.me/'+wa+'?text='+encodeURIComponent(msg),'_blank')}
-function fileData(file){return new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)})}async function addProduct(){let name=$('pn').value.trim(),price=+$('pp').value;if(!name||!price)return alert('Preenche nome e preço.');let files=[...$('pimgs').files];let images=[];for(let f of files.slice(0,8))images.push(await fileData(f));products.push({id:Date.now().toString(),name,price,sale:+$('ps').value||0,category:$('pc').value,desc:$('pd').value,images});persist();render();$('pn').value=$('pp').value=$('ps').value=$('pc').value=$('pd').value='';$('pimgs').value='';alert('Produto adicionado.')}function delProduct(i){if(confirm('Remover este produto?')){products.splice(i,1);persist();render()}}function addPromo(){if(!$('promon').value.trim())return alert('Escreve o título da promoção.');promos.push({name:$('promon').value,desc:$('promod').value});persist();render();$('promon').value=$('promod').value=''}
-function applySettings(){document.documentElement.style.setProperty('--green',settings.c1||'#078b50');document.documentElement.style.setProperty('--dark',settings.c2||'#075c39');document.documentElement.style.setProperty('--accent',settings.c3||'#b9ef35');$('topline').textContent=settings.top||'Atendimento em Maputo • Encomendas simples e seguras';$('herotitle').textContent=settings.title||'Boas compras. Boas escolhas.';$('herosub').textContent=settings.sub||'Descubra produtos seleccionados para o seu dia a dia.';$('legaltext').textContent=settings.legal||'Espaço para inserir NUIT, alvará, registo e licenças aplicáveis.';$('footphone').textContent=settings.wa?'WhatsApp: +'+settings.wa:'WhatsApp: configure na gestão da loja';if(settings.banner){$('heroimg').src=settings.banner;$('heroimg').style.display='block';$('hero').classList.add('hasimg')}}async function saveSettings(){settings={...settings,c1:$('c1').value,c2:$('c2').value,c3:$('c3').value,top:$('topedit').value,title:$('titleedit').value,sub:$('subedit').value,wa:$('waedit').value,legal:$('legaledit').value,endpoint:$('endpoint').value};if($('bannerfile').files[0])settings.banner=await fileData($('bannerfile').files[0]);persist();applySettings();alert('Apresentação guardada neste navegador.')}function initAdmin(){['c1','c2','c3'].forEach((id,i)=>$(id).value=settings[['c1','c2','c3'][i]]||['#078b50','#075c39','#b9ef35'][i]);$('topedit').value=settings.top||'';$('titleedit').value=settings.title||'';$('subedit').value=settings.sub||'';$('waedit').value=settings.wa||'';$('legaledit').value=settings.legal||'';$('endpoint').value=settings.endpoint||''}
-async function login(){let p=$('pin').value;if(!pinHash){if(p.length<4)return alert('Cria um PIN com pelo menos 4 caracteres.');pinHash=p;localStorage.mpPin=p}else if(p!==pinHash)return alert('PIN incorrecto.');$('login').style.display='none';$('adminbody').classList.add('show');initAdmin()}function logout(){$('login').style.display='block';$('adminbody').classList.remove('show');$('pin').value=''}
-$('regform').addEventListener('submit',async e=>{e.preventDefault();let data=Object.fromEntries(new FormData(e.target).entries());data.consent=e.target.consent.checked;let url=settings.endpoint;if(!url){$('regstatus').textContent='Cadastro guardado apenas neste navegador. Para enviar à folha Google Sheets, configura o endereço Apps Script na Gestão.';let local=JSON.parse(localStorage.mpCustomers||'[]');local.push({...data,date:new Date().toISOString()});localStorage.mpCustomers=JSON.stringify(local);alert('Cadastro registado neste dispositivo. A ligação à folha online ainda não foi configurada.');e.target.reset();closeModal('register');return}try{await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});alert('Pedido de cadastro enviado.');e.target.reset();closeModal('register')}catch(err){alert('Não foi possível enviar. Verifica a ligação e o endereço Apps Script.')}});
-function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}$('year').textContent=new Date().getFullYear();applySettings();render();
-// Open management by appending #gestao to the address.
-if(location.hash==='#gestao')openModal('admin');
+/* CONFIGURAÇÃO DO SUPABASE — chave publishable, própria para frontend. */
+const SUPABASE_URL='https://olrkltugxmjmlbnaixmd.supabase.co';
+const SUPABASE_KEY='sb_publishable_GGj4XUY6n9TJw2zVlSoMzg_zhqFb9aN';
+const ADMIN_UID='bd7d9941-a052-4521-949c-f70547265387';
+const $=id=>document.getElementById(id);
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let products=[],cart=JSON.parse(localStorage.mpCart||'[]'),promos=[];
+let settings=JSON.parse(localStorage.mpSettings||'{}'),activeProduct=null,detailQuantity=1,editingId=null;
+const money=n=>Number(n||0).toLocaleString('pt-MZ')+' MT';
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function persistCart(){localStorage.mpCart=JSON.stringify(cart)}
+function openModal(id){$(id).classList.add('show')}
+function closeModal(id){$(id).classList.remove('show')}
 
-let activeProduct=null,detailQuantity=1;
-function openProduct(i){activeProduct=products[i];if(!activeProduct)return;detailQuantity=1;$('detailname').textContent=activeProduct.name;$('detaildesc').textContent=activeProduct.desc||activeProduct.category||'Consulte os detalhes deste produto com a nossa equipa.';$('detailqty').textContent='1';$('detailprice').innerHTML=activeProduct.sale?`${money(activeProduct.sale)} <del>${money(activeProduct.price)}</del>`:money(activeProduct.price);let imgs=activeProduct.images||[];$('detailmain').src=imgs[0]||'';$('detailmain').style.display=imgs.length?'block':'none';$('detailthumbs').innerHTML=imgs.map((src,j)=>`<img src="${src}" class="${j===0?'selected':''}" onclick="selectDetailImage(${j})" alt="Imagem ${j+1}">`).join('');openModal('productdetail')}
-function selectDetailImage(j){let imgs=activeProduct?.images||[];if(!imgs[j])return;$('detailmain').src=imgs[j];[...$('detailthumbs').children].forEach((el,k)=>el.classList.toggle('selected',k===j))}
+function productFromDB(p){return{id:String(p.id),name:p.name||'',price:Number(p.price||0),sale:Number(p.sale||0),category:p.category||'',desc:p.description||'',images:Array.isArray(p.images)?p.images:[],stock:Number(p.stock||0),active:p.active!==false}}
+function promoFromDB(p){return{id:String(p.id),name:p.title||'',desc:p.description||'',images:Array.isArray(p.images)?p.images:(p.image?[p.image]:[])}}
+
+async function loadCloud(){
+  const [pr,pm,st]=await Promise.all([
+    db.from('products').select('*').eq('active',true).order('created_at',{ascending:false}),
+    db.from('Promos').select('*').eq('active',true).order('created_at',{ascending:false}),
+    db.from('settings').select('value').eq('key','store').maybeSingle()
+  ]);
+  if(pr.error)throw pr.error;if(pm.error)throw pm.error;if(st.error)throw st.error;
+  products=(pr.data||[]).map(productFromDB);promos=(pm.data||[]).map(promoFromDB);
+  if(st.data&&st.data.value&&typeof st.data.value==='object'){settings=st.data.value;localStorage.mpSettings=JSON.stringify(settings)}
+  applySettings();render();
+}
+async function uploadImage(file){
+  const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+  const path=Date.now()+'-'+Math.random().toString(36).slice(2,10)+'.'+ext;
+  const {error}=await db.storage.from('product-images').upload(path,file,{upsert:false,contentType:file.type||'image/jpeg'});
+  if(error)throw error;
+  return db.storage.from('product-images').getPublicUrl(path).data.publicUrl;
+}
+async function uploadLegacyImage(src){
+  if(typeof src!=='string'||!src.startsWith('data:'))return src;
+  const blob=await(await fetch(src)).blob(),type=blob.type||'image/jpeg',ext=type.split('/')[1]||'jpg';
+  return uploadImage(new File([blob],'imagem-antiga.'+ext,{type}));
+}
+async function offerLegacyImport(){
+  if(localStorage.mpSupabaseMigrated==='yes')return;
+  const oldP=JSON.parse(localStorage.mpProducts||'[]'),oldM=JSON.parse(localStorage.mpPromos||'[]'),oldS=JSON.parse(localStorage.mpSettings||'{}');
+  if(!oldP.length&&!oldM.length&&!Object.keys(oldS).length)return;
+  if(!confirm('Encontrámos dados antigos neste navegador: '+oldP.length+' produto(s) e '+oldM.length+' promoção(ões). Importar para a nuvem? Os dados antigos não serão apagados.'))return;
+  try{
+    for(const p of oldP){
+      const images=[];for(const src of(p.images||[]).slice(0,8))images.push(await uploadLegacyImage(src));
+      const {error}=await db.from('products').insert({name:p.name||'Produto',price:Number(p.price||0),sale:Number(p.sale||0),description:p.desc||'',category:p.category||'',images,stock:Number(p.stock||0),active:true});
+      if(error)throw error;
+    }
+    for(const p of oldM){
+      const images=[];for(const src of(p.images||[]).slice(0,8))images.push(await uploadLegacyImage(src));
+      const {error}=await db.from('Promos').insert({title:p.name||'Promoção',description:p.desc||'',images,image:images[0]||null,active:true});
+      if(error)throw error;
+    }
+    if(Object.keys(oldS).length){
+      const next={...oldS};if(next.banner&&next.banner.startsWith('data:'))next.banner=await uploadLegacyImage(next.banner);
+      const {error}=await db.from('settings').upsert({key:'store',value:next},{onConflict:'key'});if(error)throw error;
+    }
+    localStorage.mpSupabaseMigrated='yes';alert('Importação concluída. Os dados locais antigos foram preservados.');await loadCloud();
+  }catch(err){console.error(err);alert('A importação não terminou. Os dados antigos continuam guardados. Erro: '+err.message)}
+}
+function render(){
+  $('products').innerHTML=products.map((p,i)=>`<article class="product"><div class="photos" onclick="openProduct(${i})">${(p.images||[]).map((src,j)=>`<img src="${esc(src)}" class="${j===0?'active':''}" alt="${esc(p.name)}">`).join('')}${(p.images||[]).length>1?'<div class="dots">'+p.images.map((_,j)=>`<i class="${j===0?'on':''}"></i>`).join('')+'</div>':''}</div><div class="pbody">${p.sale>0?'<span class="tag">OFERTA</span>':''}<h3 onclick="openProduct(${i})">${esc(p.name)}</h3><div class="price">${money(p.sale||p.price)} ${p.sale>0?`<span class="old">${money(p.price)}</span>`:''}</div><p class="muted">${esc(p.desc||p.category||'')}</p><button onclick="addCart(${i})">Adicionar ao carrinho</button></div></article>`).join('')||'<p class="muted">Ainda não há produtos. A loja está pronta para receber o teu catálogo.</p>';
+  $('prodcount').textContent=products.length+' produtos';$('promos').innerHTML=promos.map(x=>`<div class="promo"><b>${esc(x.name)}</b><span>${esc(x.desc)}</span></div>`).join('')||'<div class="promo">As próximas oportunidades especiais estarão aqui.</div>';
+  $('promosec').style.display=promos.length?'':'none';$('count').textContent=cart.reduce((s,x)=>s+x.qty,0);renderCart();
+  $('adminproducts').innerHTML=products.map((p,i)=>`<div class="rowline"><span>${esc(p.name)} — ${money(p.price)}</span><span><button class="editbtn" onclick="editProduct(${i})">Editar</button> <button onclick="delProduct(${i})">Remover</button></span></div>`).join('');
+}
+function rotate(){document.querySelectorAll('.photos').forEach(el=>{const imgs=[...el.querySelectorAll('img')];if(imgs.length<2)return;let n=imgs.findIndex(x=>x.classList.contains('active'));if(n<0)n=0;imgs[n].classList.remove('active');imgs[(n+1)%imgs.length].classList.add('active');const dots=[...el.querySelectorAll('.dots i')];if(dots.length){dots[n].classList.remove('on');dots[(n+1)%dots.length].classList.add('on')}})}
+setInterval(rotate,2600);
+function addCart(i){const found=cart.find(x=>x.id===products[i].id);if(found)found.qty++;else cart.push({id:products[i].id,qty:1});persistCart();render();openModal('cart')}
+function renderCart(){
+  $('cartitems').innerHTML=cart.map(x=>{const p=products.find(y=>y.id===x.id);return p?`<div class="rowline"><span>${esc(p.name)}<br><small>${money(p.sale||p.price)} cada</small></span><span><button onclick="qty('${p.id}',-1)">−</button> ${x.qty} <button onclick="qty('${p.id}',1)">+</button></span><b>${money((p.sale||p.price)*x.qty)}</b></div>`:''}).join('')||'<p class="muted">O carrinho está vazio.</p>';
+  const total=cart.reduce((s,x)=>{const p=products.find(y=>y.id===x.id);return s+(p?(p.sale||p.price)*x.qty:0)},0);$('total').textContent=money(total);
+}
+function qty(id,d){const x=cart.find(y=>y.id===id);if(x)x.qty+=d;cart=cart.filter(x=>x.qty>0);persistCart();render()}
+function checkout(){
+  if(!cart.length)return alert('Adiciona produtos ao carrinho.');const wa=(settings.wa||'').replace(/\D/g,'');if(!wa)return alert('O WhatsApp ainda não foi configurado na Gestão da loja.');
+  const lines=cart.map(x=>{const p=products.find(y=>y.id===x.id);return p?`${p.name} x${x.qty} = ${money((p.sale||p.price)*x.qty)}`:''}).filter(Boolean);
+  const total=cart.reduce((s,x)=>{const p=products.find(y=>y.id===x.id);return s+(p?(p.sale||p.price)*x.qty:0)},0);
+  const msg='Olá, MOZ PANGAS! Quero fazer esta encomenda:\n'+lines.join('\n')+'\nTotal indicativo: '+money(total)+'\nNome: [meu nome]\nLocal de entrega/recolha: [indicar]\nConfirmam disponibilidade?';
+  window.open('https://wa.me/'+wa+'?text='+encodeURIComponent(msg),'_blank');
+}
+function applySettings(){
+  document.documentElement.style.setProperty('--green',settings.c1||'#078b50');document.documentElement.style.setProperty('--dark',settings.c2||'#075c39');document.documentElement.style.setProperty('--accent',settings.c3||'#b9ef35');
+  $('topline').textContent=settings.top||'Atendimento em Maputo • Encomendas simples e seguras';$('herotitle').textContent=settings.title||'Boas compras. Boas escolhas.';$('herosub').textContent=settings.sub||'Descubra produtos seleccionados para o seu dia a dia.';
+  $('legaltext').textContent=settings.legal||'Espaço para inserir NUIT, alvará, registo e licenças aplicáveis.';$('footphone').textContent=settings.wa?'WhatsApp: +'+settings.wa:'WhatsApp: configure na gestão da loja';
+  if(settings.banner){$('heroimg').src=settings.banner;$('heroimg').style.display='block';$('hero').classList.add('hasimg')}else{$('heroimg').removeAttribute('src');$('heroimg').style.display='none';$('hero').classList.remove('hasimg')}
+}
+function initAdmin(){
+  ['c1','c2','c3'].forEach((id,i)=>$(id).value=settings[id]||['#078b50','#075c39','#b9ef35'][i]);
+  $('topedit').value=settings.top||'';$('titleedit').value=settings.title||'';$('subedit').value=settings.sub||'';$('waedit').value=settings.wa||'';$('legaledit').value=settings.legal||'';$('endpoint').value=settings.endpoint||'';render();
+}
+async function saveSettings(){
+  try{
+    const next={...settings,c1:$('c1').value,c2:$('c2').value,c3:$('c3').value,top:$('topedit').value,title:$('titleedit').value,sub:$('subedit').value,wa:$('waedit').value,legal:$('legaledit').value,endpoint:$('endpoint').value};
+    if($('bannerfile').files[0])next.banner=await uploadImage($('bannerfile').files[0]);
+    const {error}=await db.from('settings').upsert({key:'store',value:next},{onConflict:'key'});if(error)throw error;
+    settings=next;localStorage.mpSettings=JSON.stringify(settings);applySettings();alert('Apresentação guardada na nuvem.');
+  }catch(err){console.error(err);alert('Não foi possível guardar as definições: '+err.message)}
+}
+function clearProductForm(){['pn','pc','pp','ps','pd'].forEach(id=>$(id).value='');$('pimgs').value='';editingId=null;$('saveproductbtn').textContent='Adicionar produto'}
+async function addProduct(){
+  const name=$('pn').value.trim(),price=Number($('pp').value);if(!name||$('pp').value===''||price<0)return alert('Preenche o nome e um preço válido.');
+  const btn=$('saveproductbtn');btn.disabled=true;btn.textContent='A guardar...';
+  try{
+    const files=[...$('pimgs').files].slice(0,8);let images=[];
+    for(const file of files)images.push(await uploadImage(file));
+    const row={name,price,sale:Number($('ps').value||0),category:$('pc').value.trim(),description:$('pd').value.trim(),active:true};
+    if(editingId){if(files.length)row.images=images;const {error}=await db.from('products').update(row).eq('id',editingId);if(error)throw error}
+    else{row.images=images;const {error}=await db.from('products').insert(row);if(error)throw error}
+    clearProductForm();await loadCloud();alert('Produto guardado na nuvem.');
+  }catch(err){console.error(err);alert('Erro ao guardar produto: '+err.message)}
+  finally{btn.disabled=false;if(!editingId)btn.textContent='Adicionar produto'}
+}
+function editProduct(i){const p=products[i];if(!p)return;editingId=p.id;$('pn').value=p.name;$('pc').value=p.category||'';$('pp').value=p.price;$('ps').value=p.sale||'';$('pd').value=p.desc||'';$('pimgs').value='';$('saveproductbtn').textContent='Guardar alterações';$('pn').scrollIntoView({behavior:'smooth',block:'center'});alert('Edita os campos. Se seleccionares novas fotografias, a galeria será substituída.')}
+async function delProduct(i){const p=products[i];if(!p||!confirm('Remover este produto da loja?'))return;const {error}=await db.from('products').update({active:false}).eq('id',p.id);if(error)return alert('Não foi possível remover: '+error.message);cart=cart.filter(x=>x.id!==p.id);persistCart();await loadCloud()}
+async function addPromo(){const title=$('promon').value.trim();if(!title)return alert('Escreve o título da promoção.');const {error}=await db.from('Promos').insert({title,description:$('promod').value.trim(),active:true});if(error)return alert('Não foi possível guardar a promoção: '+error.message);$('promon').value='';$('promod').value='';await loadCloud();alert('Promoção publicada na nuvem.')}
+
+/* Login Supabase Auth: não usa nem guarda o PIN antigo. */
+function prepareLogin(){
+  $('login').innerHTML='<label>E-mail de administrador</label><input id="adminemail" type="email" autocomplete="username" placeholder="E-mail da conta Supabase"><label style="margin-top:9px">Palavra-passe</label><input id="adminpassword" type="password" autocomplete="current-password" placeholder="Palavra-passe Supabase"><button id="loginbtn" onclick="login()" style="margin-top:10px">Entrar na gestão</button><p class="muted">Usa a conta de administrador criada no Supabase. Não partilhes a palavra-passe.</p>';
+}
+async function login(){
+  const email=$('adminemail').value.trim(),password=$('adminpassword').value;if(!email||!password)return alert('Preenche o e-mail e a palavra-passe.');
+  const btn=$('loginbtn');btn.disabled=true;btn.textContent='A verificar...';
+  try{
+    const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;
+    if(!data.user||data.user.id!==ADMIN_UID){await db.auth.signOut();throw new Error('Esta conta não tem autorização de administrador.')}
+    $('login').style.display='none';$('adminbody').classList.add('show');initAdmin();await loadCloud();await offerLegacyImport();
+  }catch(err){alert('Não foi possível entrar: '+err.message)}
+  finally{btn.disabled=false;btn.textContent='Entrar na gestão'}
+}
+async function logout(){await db.auth.signOut();$('adminbody').classList.remove('show');$('login').style.display='block';prepareLogin();closeModal('admin')}
+async function restoreAdminSession(){
+  const {data}=await db.auth.getSession();
+  if(data.session&&data.session.user.id===ADMIN_UID){$('login').style.display='none';$('adminbody').classList.add('show');initAdmin();try{await loadCloud()}catch(err){console.error(err);alert('Erro ao sincronizar a loja: '+err.message)}}
+  else if(data.session)await db.auth.signOut();
+}
+$('regform').addEventListener('submit',async e=>{
+  e.preventDefault();const data=Object.fromEntries(new FormData(e.target).entries());data.consent=e.target.consent.checked;const url=settings.endpoint;
+  if(!url){alert('O cadastro ainda não está ligado à folha online. Configura o endereço Apps Script na Gestão.');return}
+  try{await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});alert('Pedido de cadastro enviado.');e.target.reset();closeModal('register')}
+  catch(err){alert('Não foi possível enviar. Verifica a ligação e o endereço Apps Script.')}
+});
+function openProduct(i){
+  activeProduct=products[i];if(!activeProduct)return;detailQuantity=1;$('detailname').textContent=activeProduct.name;
+  $('detaildesc').textContent=activeProduct.desc||activeProduct.category||'Consulte os detalhes deste produto com a nossa equipa.';$('detailqty').textContent='1';
+  $('detailprice').innerHTML=activeProduct.sale>0?`${money(activeProduct.sale)} <del>${money(activeProduct.price)}</del>`:money(activeProduct.price);
+  const imgs=activeProduct.images||[];$('detailmain').src=imgs[0]||'';$('detailmain').style.display=imgs.length?'block':'none';
+  $('detailthumbs').innerHTML=imgs.map((src,j)=>`<img src="${esc(src)}" class="${j===0?'selected':''}" onclick="selectDetailImage(${j})" alt="Imagem ${j+1}">`).join('');openModal('productdetail');
+}
+function selectDetailImage(j){const imgs=activeProduct?.images||[];if(!imgs[j])return;$('detailmain').src=imgs[j];[...$('detailthumbs').children].forEach((el,k)=>el.classList.toggle('selected',k===j))}
 function detailQty(d){detailQuantity=Math.max(1,Math.min(99,detailQuantity+d));$('detailqty').textContent=detailQuantity}
-function detailAddToCart(){if(!activeProduct)return;let x=cart.find(y=>y.id===activeProduct.id);if(x)x.qty+=detailQuantity;else cart.push({id:activeProduct.id,qty:detailQuantity});persist();render();closeModal('productdetail');openModal('cart')}
-function detailBuyNow(){if(!activeProduct)return;let x=cart.find(y=>y.id===activeProduct.id);if(x)x.qty+=detailQuantity;else cart.push({id:activeProduct.id,qty:detailQuantity});persist();render();closeModal('productdetail');checkout()}
-function editProduct(i){let p=products[i];if(!p)return;$('pn').value=p.name;$('pc').value=p.category||'';$('pp').value=p.price;$('ps').value=p.sale||'';$('pd').value=p.desc||'';$('pimgs').value='';$('pn').dataset.editid=p.id;$('saveproductbtn').textContent='Guardar alterações';$('pn').scrollIntoView({behavior:'smooth',block:'center'});alert('Edita os campos e carrega em “Guardar alterações”. Podes seleccionar novas fotografias para substituir a galeria.')}
-async function addProduct(){let name=$('pn').value.trim(),price=+$('pp').value;if(!name||!price)return alert('Preenche nome e preço.');let files=[...$('pimgs').files];let images=[];for(let f of files.slice(0,8))images.push(await fileData(f));let editId=$('pn').dataset.editid;if(editId){let p=products.find(x=>x.id===editId);if(p){p.name=name;p.price=price;p.sale=+$('ps').value||0;p.category=$('pc').value;p.desc=$('pd').value;if(images.length)p.images=images;}delete $('pn').dataset.editid;$('saveproductbtn').textContent='Adicionar produto';}else products.push({id:Date.now().toString(),name,price,sale:+$('ps').value||0,category:$('pc').value,desc:$('pd').value,images});persist();render();$('pn').value=$('pp').value=$('ps').value=$('pc').value=$('pd').value='';$('pimgs').value='';alert(editId?'Alterações guardadas.':'Produto adicionado.')}
-// Modo de demonstração: #gestao abre a área do proprietário; #cliente mantém a vista de compra.
-</script><div style="position:fixed;bottom:10px;right:10px;z-index:4"><button class="outline" onclick="openModal('admin')" title="Gestão">⚙ Gestão</button></div></body></html>
+function detailAddToCart(){if(!activeProduct)return;const x=cart.find(y=>y.id===activeProduct.id);if(x)x.qty+=detailQuantity;else cart.push({id:activeProduct.id,qty:detailQuantity});persistCart();render();closeModal('productdetail');openModal('cart')}
+function detailBuyNow(){if(!activeProduct)return;const x=cart.find(y=>y.id===activeProduct.id);if(x)x.qty+=detailQuantity;else cart.push({id:activeProduct.id,qty:detailQuantity});persistCart();render();closeModal('productdetail');checkout()}
+
+$('year').textContent=new Date().getFullYear();prepareLogin();applySettings();render();
+loadCloud().catch(err=>{console.error(err);$('products').innerHTML='<p class="muted">Não foi possível carregar o catálogo online. Verifica a ligação à internet e as permissões de leitura.</p>'});
+restoreAdminSession();
+if(location.hash==='#gestao')openModal('admin');
+</script>
+</body>
+</html>
