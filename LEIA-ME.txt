@@ -1,0 +1,33 @@
+MOZ PANGAS — Loja editável V2
+
+ABRIR
+- Abra index.html num navegador moderno.
+- Gestão: clique em ⚙ Gestão (ou acrescente #gestao ao endereço).
+- No primeiro acesso, crie um PIN local com pelo menos 4 caracteres.
+
+O QUE PODE EDITAR
+- Cores principais, cor escura e cor de destaque.
+- Texto superior, título e descrição do banner e imagem do banner.
+- Número WhatsApp, dados institucionais, e endereço de Apps Script.
+- Produtos, categorias, descrição, preço normal, preço promocional e até 8 fotografias por produto. As fotografias rodam automaticamente.
+- Promoções destacadas.
+- Carrinho com quantidades, total indicativo e finalização pelo WhatsApp.
+- Cadastro de cliente.
+
+CADASTRO ONLINE GOOGLE SHEETS
+1. Entre em https://script.google.com/ e crie um projecto.
+2. Cole Code.gs deste pacote.
+3. Execute setup() uma vez e autorize. A folha de clientes será criada no seu Drive.
+4. Implementar > Nova implementação > Aplicação Web; executar como você; acesso conforme as opções disponíveis.
+5. Copie o URL /exec da aplicação Web.
+6. Na loja, Gestão > Ligação Google Apps Script, cole o URL e guarde.
+7. Faça um cadastro de teste e confirme a linha na folha antes de divulgar.
+
+IMPORTANTE
+- Esta é uma versão de demonstração estática. Produtos, imagens, promoções, carrinho, PIN e configurações ficam no armazenamento local do navegador e não sincronizam entre dispositivos.
+- O cadastro só é enviado à Google Sheets depois de configurar e publicar o Apps Script. Sem isso, fica guardado apenas localmente no navegador.
+- O campo de PIN local não é autenticação segura. Para uma operação profissional multiutilizador, é necessário backend/base de dados e autenticação segura.
+- Para obter um link público, publique os ficheiros num serviço de alojamento web. O ZIP não é o link público.
+- As imagens ficam guardadas como dados locais no navegador; evite fotografias muito pesadas. Para catálogo grande é necessária hospedagem de imagens/backend.
+- O botão de WhatsApp prepara a mensagem; o cliente ainda precisa de tocar em Enviar.
+- Preencha NUIT, alvará, registo e licenças apenas com dados reais e válidos.
