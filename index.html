@@ -68,24 +68,34 @@ label{font-size:13px;font-weight:700;display:block;margin-bottom:4px}
 .detailinfo{padding:18px 18px 95px}.detailinfo h2{font-size:23px}.detailprice{font-size:27px}
 .detailactions{position:fixed;bottom:0;left:0;right:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px #0001;z-index:2}
 .detailclose{position:fixed;top:12px;right:12px}}
+
+.searchbar{padding:0 18px 12px}.navin{padding-left:18px!important;padding-right:18px!important}.searchbar input{border:2px solid var(--green);border-radius:30px;padding:11px 18px}
+.chips{display:flex;gap:8px;overflow:auto;margin-top:14px;padding-bottom:4px}.chips button{white-space:nowrap;background:#fff;color:var(--dark);border:1px solid #cbd9ce;border-radius:30px}.chips button.on{background:var(--green);color:#fff}
+.hero{background-size:200% 200%;animation:flow 8s ease infinite alternate}@keyframes flow{to{background-position:100% 100%}}
+.offers{background:linear-gradient(120deg,#e8401c,#ff8a00);border-radius:16px;padding:14px;margin-top:20px;color:#fff}.offers h2{margin:0}.offers .strip{display:flex;gap:10px;overflow:auto;margin-top:10px}.offers .product{min-width:165px;max-width:165px;color:var(--ink)}
+.product{position:relative;transition:transform .2s,box-shadow .2s}.product:hover{transform:translateY(-4px);box-shadow:0 10px 24px #0002}
+.badge{position:absolute;top:8px;left:8px;z-index:2;background:#e8401c;color:#fff;font-weight:900;border-radius:20px;padding:3px 9px;font-size:12px}
+.product .fav{position:absolute;top:7px;right:7px;z-index:2;width:34px;height:34px;padding:0;margin:0;border-radius:50%;background:#fff;color:#e8401c;font-size:18px}
+.product .price{color:#e8401c}
+@media(max-width:600px){.grid{grid-template-columns:1fr 1fr;gap:9px}.pbody{padding:9px}.pbody p{display:none}.pbody button{font-size:13px;padding:9px 4px}.navin{padding:10px 0}.navbtns button{padding:8px 10px;font-size:13px}.logo{font-size:19px}}
 </style>
 </head>
 <body>
 <div class="top" id="topline">Atendimento em Maputo • Encomendas simples e seguras</div>
 <header class="nav"><div class="wrap navin"><div class="logo">MOZ <span>PANGAS</span></div>
 <div class="navbtns"><button class="outline" onclick="openModal('register')">Criar cadastro</button>
-<button onclick="openModal('cart')">Carrinho <span class="cartcount" id="count">0</span></button></div></div></header>
+<button onclick="openModal('cart')">Carrinho <span class="cartcount" id="count">0</span></button></div></div><div class="wrap searchbar"><input id="search" type="search" placeholder="🔍 O que procura hoje?"></div></header>
 <main class="wrap">
 <section class="hero" id="hero"><img id="heroimg" alt="Banner da loja"><div class="herotxt">
 <h1 id="herotitle">Boas compras. Boas escolhas.</h1><p id="herosub">Descubra produtos seleccionados para o seu dia a dia.</p>
 <button onclick="document.getElementById('catalogo').scrollIntoView({behavior:'smooth'})">Explorar produtos</button></div></section>
-<section id="promosec"><div class="sectionhead"><h2>Ofertas em destaque</h2><span class="muted">Oportunidades especiais</span></div><div class="promos" id="promos"></div></section>
-<section id="catalogo"><div class="sectionhead"><h2>Todos os produtos</h2><span class="muted" id="prodcount"></span></div><div class="grid" id="products"></div></section>
+<div class="chips" id="chips"></div><section class="offers" id="offers" hidden><h2>🔥 Ofertas</h2><b id="timer"></b><div class="strip" id="offerstrip"></div></section><section id="promosec"><div class="sectionhead"><h2>Ofertas em destaque</h2><span class="muted">Oportunidades especiais</span></div><div class="promos" id="promos"></div></section>
+<section id="catalogo"><div class="sectionhead"><h2>Todos os produtos</h2><span class="muted" id="prodcount"></span></div><div class="grid" id="products"></div><div id="more" style="height:40px"></div></section>
 </main>
 <footer class="foot"><div class="wrap footgrid">
 <div><h3>MOZ PANGAS</h3><p>Escolhas práticas, atendimento próximo.</p><p>Maputo, Moçambique</p></div>
 <div><h3>Atendimento</h3><p id="footphone">WhatsApp: configure na gestão da loja</p><p>Encomendas e apoio ao cliente</p></div>
-<div><h3>Informações</h3><p>Política de pagamento</p><p>Termos e condições</p><p>Privacidade e dados</p></div>
+<div><h3>Informações</h3><p><a href="#" style="color:inherit" onclick="openModal('pay');return false">Pagamento e entrega</a></p><p><a href="#" style="color:inherit" onclick="openModal('terms');return false">Termos, trocas e devoluções</a></p><p><a href="#" style="color:inherit" onclick="openModal('priv');return false">Privacidade e dados</a></p></div>
 <div><h3>Dados institucionais</h3><p id="legaltext">Espaço para inserir NUIT, alvará, registo e licenças aplicáveis.</p>
 <small>Os dados legais devem ser preenchidos apenas com informação verdadeira e verificável.</small></div></div>
 <div class="wrap" style="border-top:1px solid #ffffff22;margin-top:22px;padding-top:15px"><small>© <span id="year"></span> MOZ PANGAS. Todos os direitos reservados.</small></div></footer>
@@ -94,13 +104,13 @@ label{font-size:13px;font-weight:700;display:block;margin-bottom:4px}
 <button class="detailclose outline" onclick="closeModal('productdetail')">✕</button>
 <div class="detailgallery"><img id="detailmain" alt="Fotografia do produto"><div id="detailthumbs" class="detailthumbs"></div></div>
 <div class="detailinfo"><div class="detailbrand">MOZ PANGAS • PRODUTO SELECCIONADO</div><h2 id="detailname"></h2>
-<div class="detailrating" id="detailrating">★★★★★ <span>Produto seleccionado</span></div><div class="detailprice" id="detailprice"></div>
+<div class="detailprice" id="detailprice"></div>
 <p id="detaildesc" class="muted"></p><div class="detailstock">✓ Encomenda sujeita à confirmação de disponibilidade</div>
 <div class="detailqty"><span>Quantidade</span><button class="outline" onclick="detailQty(-1)">−</button><b id="detailqty">1</b><button class="outline" onclick="detailQty(1)">+</button></div>
 <div class="detailactions"><button class="outline" onclick="detailAddToCart()">Comprar</button><button onclick="detailBuyNow()">Compre Agora</button></div>
 <p class="detailpayment">Pagamento presencial, preferencialmente IZI ou BCI. M-Pesa apenas depois de receber o produto. Sem pagamento antecipado.</p></div></div></div>
 
-<div class="modal" id="register"><div class="panel"><div class="sectionhead"><h2>Cadastro de cliente</h2><button class="outline" onclick="closeModal('register')">Fechar</button></div>
+<div class="modal" id="pay"><div class="panel"><h2>Pagamento e entrega</h2><p>Não pedimos pagamento antecipado. Paga presencialmente, de preferência por IZI ou BCI. Com M-Pesa, transfere apenas depois de receber o produto.</p><p>A encomenda só fica confirmada depois de confirmarmos pelo WhatsApp a disponibilidade, o preço total, o custo de entrega, o local e a data.</p><button onclick="closeModal('pay')">Fechar</button></div></div><div class="modal" id="terms"><div class="panel"><h2>Termos, trocas e devoluções</h2><p>Os preços estão em meticais (MT). Os produtos estão sujeitos a disponibilidade.</p><p>Verifique o produto no momento da entrega.</p><p>Pode pedir troca ou devolução até 7 dias após a entrega, com o produto completo, sem danos causados pelo uso e com comprovativo da compra.</p><p>Se o produto tiver defeito ou não corresponder à descrição, contacte-nos para troca, reparação ou reembolso. Estas condições não limitam os direitos do consumidor previstos na lei moçambicana.</p><button onclick="closeModal('terms')">Fechar</button></div></div><div class="modal" id="priv"><div class="panel"><h2>Privacidade e dados</h2><p>Recolhemos os dados que nos fornece (nome, contacto e endereço) apenas para atendimento e gestão de encomendas. Não vendemos os seus dados.</p><p>O cadastro é guardado numa folha Google e o catálogo da loja no serviço Supabase. O carrinho e os favoritos ficam no seu navegador. As encomendas enviadas passam pelo WhatsApp.</p><p>Pode pedir para consultar, corrigir ou apagar os seus dados através do nosso WhatsApp.</p><button onclick="closeModal('priv')">Fechar</button></div></div><div class="modal" id="register"><div class="panel"><div class="sectionhead"><h2>Cadastro de cliente</h2><button class="outline" onclick="closeModal('register')">Fechar</button></div>
 <form id="regform"><div class="fields"><div><label>Primeiro nome *</label><input name="firstName" required></div>
 <div><label>Último nome *</label><input name="lastName" required></div><div><label>Telefone *</label><input name="phone" required></div>
 <div><label>E-mail</label><input name="email" type="email"></div><div><label>Província</label><input name="province"></div>
@@ -122,7 +132,7 @@ label{font-size:13px;font-weight:700;display:block;margin-bottom:4px}
 <div class="full"><label>Título do banner</label><input id="titleedit"></div><div class="full"><label>Texto do banner</label><input id="subedit"></div>
 <div class="full"><label>Imagem do banner (ficheiro)</label><input id="bannerfile" type="file" accept="image/*"></div>
 <div><label>WhatsApp (258...)</label><input id="waedit" placeholder="2588XXXXXXXX"></div>
-<div><label>Texto institucional / NUIT / licenças</label><input id="legaledit" placeholder="Preencher apenas dados oficiais"></div>
+<div><label>Fim das ofertas (data real)</label><input id="offerend" type="datetime-local"></div><div><label>Texto institucional / NUIT / licenças</label><input id="legaledit" placeholder="Preencher apenas dados oficiais"></div>
 <div class="full"><label>Ligação Google Apps Script para guardar cadastros</label><input id="endpoint" placeholder="https://script.google.com/macros/s/.../exec"></div></div>
 <button onclick="saveSettings()" style="margin-top:12px">Guardar apresentação</button><hr>
 <h3>Adicionar produto</h3><div class="fields"><div><label>Nome *</label><input id="pn"></div><div><label>Categoria</label><input id="pc"></div>
@@ -229,11 +239,11 @@ function applySettings(){
 }
 function initAdmin(){
   ['c1','c2','c3'].forEach((id,i)=>$(id).value=settings[id]||['#078b50','#075c39','#b9ef35'][i]);
-  $('topedit').value=settings.top||'';$('titleedit').value=settings.title||'';$('subedit').value=settings.sub||'';$('waedit').value=settings.wa||'';$('legaledit').value=settings.legal||'';$('endpoint').value=settings.endpoint||'';render();
+  $('topedit').value=settings.top||'';$('titleedit').value=settings.title||'';$('subedit').value=settings.sub||'';$('waedit').value=settings.wa||'';$('legaledit').value=settings.legal||'';$('endpoint').value=settings.endpoint||'';$('offerend').value=settings.offerEnd||'';render();
 }
 async function saveSettings(){
   try{
-    const next={...settings,c1:$('c1').value,c2:$('c2').value,c3:$('c3').value,top:$('topedit').value,title:$('titleedit').value,sub:$('subedit').value,wa:$('waedit').value,legal:$('legaledit').value,endpoint:$('endpoint').value};
+    const next={...settings,c1:$('c1').value,c2:$('c2').value,c3:$('c3').value,top:$('topedit').value,title:$('titleedit').value,sub:$('subedit').value,wa:$('waedit').value,legal:$('legaledit').value,endpoint:$('endpoint').value,offerEnd:$('offerend').value};
     if($('bannerfile').files[0])next.banner=await uploadImage($('bannerfile').files[0]);
     const {error}=await db.from('settings').upsert({key:'store',value:next},{onConflict:'key'});if(error)throw error;
     settings=next;localStorage.mpSettings=JSON.stringify(settings);applySettings();alert('Apresentação guardada na nuvem.');
@@ -300,5 +310,33 @@ loadCloud().catch(err=>{console.error(err);$('products').innerHTML='<p class="mu
 restoreAdminSession();
 if(location.hash==='#gestao')openModal('admin');
 </script>
-</body>
+
+<script>
+let cat='Todos',limit=12,favs=JSON.parse(localStorage.mpFavs||'[]');
+const isOffer=p=>p.sale>0&&p.sale<p.price;
+function card(p,i){let im=p.images||[];return `<article class="product">${isOffer(p)?`<span class="badge">-${Math.round((1-p.sale/p.price)*100)}%</span>`:''}<button class="fav" aria-label="Favorito" onclick="fav('${p.id}')">${favs.includes(p.id)?'♥':'♡'}</button><div class="photos" onclick="openProduct(${i})">${im.map((x,j)=>`<img src="${x}" class="${j?'':'active'}">`).join('')}</div><div class="pbody"><h3 onclick="openProduct(${i})">${esc(p.name)}</h3><div class="price">${money(p.sale||p.price)} ${p.sale?`<span class="old">${money(p.price)}</span>`:''}</div><p class="muted">${esc(p.desc||'')}</p><button onclick="addCart(${i})">Adicionar ao carrinho</button></div></article>`}
+const oldRender=render;
+render=function(){oldRender();
+let cats=['Todos','Novidades','Ofertas','Até 500 MT','♥ Favoritos',...new Set(products.map(p=>(p.category||'').trim()).filter(Boolean))];
+if(!cats.includes(cat))cat='Todos';
+$('chips').innerHTML=cats.map((c,k)=>`<button class="${c===cat?'on':''}" data-k="${k}">${esc(c)}</button>`).join('');
+[...$('chips').children].forEach((b,k)=>b.onclick=()=>{cat=cats[k];limit=12;render()});
+let q=$('search').value.trim().toLowerCase();
+let list=products.map((p,i)=>[p,i]).filter(([p])=>(p.name+' '+(p.category||'')+' '+(p.desc||'')).toLowerCase().includes(q)&&(cat==='Todos'||cat==='Novidades'||(cat==='Ofertas'?isOffer(p):cat==='Até 500 MT'?(p.sale||p.price)<=500:cat==='♥ Favoritos'?favs.includes(p.id):(p.category||'').trim()===cat)));
+$('products').innerHTML=list.slice(0,limit).map(([p,i])=>card(p,i)).join('')||'<p class="muted">Nenhum produto encontrado.</p>';
+$('prodcount').textContent=list.length+' produtos';
+let off=products.map((p,i)=>[p,i]).filter(([p])=>isOffer(p));
+let ended=settings.offerEnd&&new Date(settings.offerEnd)<=new Date();
+$('offers').hidden=!off.length||!!ended||cat!=='Todos'||!!q;
+$('offerstrip').innerHTML=off.map(([p,i])=>card(p,i)).join('');tick()}
+function fav(id){favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];localStorage.mpFavs=JSON.stringify(favs);render()}
+function tick(){let t=settings.offerEnd?new Date(settings.offerEnd)-Date.now():0;if(t<=0){$('timer').textContent='';return}let s=Math.floor(t/1000);$('timer').textContent=`Termina em ${Math.floor(s/86400)}d ${Math.floor(s%86400/3600)}h ${Math.floor(s%3600/60)}m ${s%60}s`}
+setInterval(tick,1000);
+$('search').addEventListener('input',()=>{limit=12;render()});
+new IntersectionObserver(e=>{if(e[0].isIntersecting&&limit<products.length){limit+=12;render()}}).observe($('more'));
+let slide=0;setInterval(()=>{if(!promos.length)return;slide=(slide+1)%(promos.length+1);let p=promos[slide-1];$('herotitle').textContent=p?p.name:settings.title||'Boas compras. Boas escolhas.';$('herosub').textContent=p?p.desc:settings.sub||'Descubra produtos seleccionados para o seu dia a dia.'},4500);
+const sendImage=uploadImage;
+uploadImage=async file=>{try{const b=await createImageBitmap(file),k=Math.min(1,1200/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);const out=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));file=new File([out],'foto.jpg',{type:'image/jpeg'})}catch(e){}return sendImage(file)};
+render();
+</script></body>
 </html>
