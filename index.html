@@ -59,7 +59,7 @@ if(!window.supabase)document.write('<script src="https://unpkg.com/@supabase/sup
 <script>
 const SUPABASE_URL='https://olrkltugxmjmlbnaixmd.supabase.co';
 const SUPABASE_KEY='sb_publishable_GGj4XUY6n9TJw2zVlSoMzg_zhqFb9aN';
-const ADMIN_UID='bd7d9941-a052-4521-949c-f70547265387';
+const ADMIN_EMAIL='belchiordreamleague0000@gmail.com';
 const $=id=>document.getElementById(id),db=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 if(!db)showError('A ligação à base de dados não carregou. Verifique a internet e abra o site pelo endereço publicado, não pela pré-visualização do ficheiro.');
 const read=(k,d)=>{try{return JSON.parse(localStorage[k])??d}catch(e){return d}};
@@ -199,8 +199,8 @@ function cancelEdit(){if(dirty&&!confirm('Descartar as alterações ao visual?')
 async function finish(){if(!dirty||await publish())leave()}
 function openAdmin(){
  if(isAdmin){editing=true;cat='Todos';$('search').value='';$('bar').hidden=false;document.body.classList.add('editing');render();return}
- show('Entrar na gestão','<label>E-mail</label><input id="em" type="email" autocomplete="username"><label>Código secreto (palavra-passe)</label><input id="pw" type="password" autocomplete="current-password"><p><button onclick="login()">Entrar</button></p>')}
-async function login(){try{const{data,error}=await db.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error)throw error;if(data.user?.id!==ADMIN_UID){await db.auth.signOut();throw new Error('Conta sem autorização.')}isAdmin=true;closeModal();await loadCloud();openAdmin()}catch(e){alert('Não foi possível entrar: '+e.message)}}
+ show('Acesso reservado à administração','<label>E-mail autorizado</label><input id="em" type="email" value="'+ADMIN_EMAIL+'" readonly autocomplete="username"><label>Código secreto</label><input id="pw" type="password" autocomplete="current-password" placeholder="Introduza o código de acesso"><p><button onclick="login()">Entrar e editar</button></p><small>O acesso é validado pela autenticação segura do Supabase.</small>')}
+async function login(){try{const email=ADMIN_EMAIL;const password=$('pw').value;if(!password)throw new Error('Introduza o código de acesso.');const{data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;if((data.user?.email||'').toLowerCase()!==ADMIN_EMAIL.toLowerCase()){await db.auth.signOut();throw new Error('E-mail sem autorização.')}isAdmin=true;closeModal();await loadCloud();openAdmin()}catch(e){alert('Não foi possível entrar: '+e.message)}}
 async function logout(){await db.auth.signOut();isAdmin=false;S=clone(saved);dirty=false;leave()}
 function change(fn,redraw=true){history.push(clone(S));if(history.length>50)history.shift();fn();dirty=true;render();if(redraw)panel()}
 function undo(){if(!history.length)return;S=history.pop();dirty=true;render();panel()}
@@ -255,5 +255,5 @@ async function diagnose(){const out=['Produtos carregados: '+products.length,'Pr
  show('Diagnóstico',`<p style="white-space:pre-line">${esc(out.join('\n'))}</p>`)}
 render();startSpin();
 if(db)loadCloud().catch(e=>{console.error(e);showError('Não foi possível carregar a loja: '+e.message)});
-if(db)db.auth.getSession().then(({data})=>{isAdmin=data.session?.user.id===ADMIN_UID;if(location.hash==='#gestao')openAdmin()});
+if(db)db.auth.getSession().then(({data})=>{isAdmin=(data.session?.user.email||'').toLowerCase()===ADMIN_EMAIL.toLowerCase();if(location.hash==='#gestao')openAdmin()});
 </script></body></html>
