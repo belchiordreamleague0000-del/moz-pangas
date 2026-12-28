@@ -43,7 +43,11 @@ body.editing header{position:static}body.editing .blk{scroll-margin-top:12px}bod
 #bar{position:fixed;left:0;right:0;bottom:0;z-index:12;background:#fff;box-shadow:0 -3px 15px #0003;padding:8px;display:flex;gap:6px;justify-content:center}
 #bar button{padding:10px 12px}body.editing{padding-bottom:75px!important}body.sheet{padding-bottom:62vh!important}body.editing #topline,body.editing #logo,body.editing #foot{outline:2px dashed var(--sale);cursor:pointer}
 @media(min-width:900px){body.sheet{padding:0 390px 75px 0!important}#bar{right:0}body.sheet #bar{right:390px}}
-</style></head><body>
+.dots{position:absolute;bottom:6px;left:0;right:0;z-index:2;display:flex;gap:4px;justify-content:center}.dots i{width:7px;height:7px;border-radius:50%;background:#0004}.dots i.on{background:var(--green)}.thumbs{display:flex;gap:8px;flex-wrap:wrap}.thumbs div{text-align:center}</style></head><body>
+<div id="err" hidden style="background:#b3261e;color:#fff;padding:10px;font-size:13px"></div>
+<script>function showError(m){const e=document.getElementById('err');e.hidden=false;e.textContent='⚠ '+m}
+addEventListener('error',e=>{if(e.message)showError(e.message+' (linha '+e.lineno+')')});addEventListener('unhandledrejection',e=>showError(e.reason?.message||String(e.reason)));
+if(!window.supabase)document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\/script>')</script>
 <div class="top" id="topline"></div>
 <header><div class="wrap"><div class="row"><div class="logo" id="logo"></div><div><button class="o" id="regbtn" onclick="openModal('register')">Cadastro</button> <button onclick="openModal('cart')">🛒 <span id="count">0</span></button></div></div><input id="search" type="search"></div></header>
 <main class="wrap"><div class="chips" id="chips"></div><div id="blocks"></div></main>
@@ -56,8 +60,10 @@ body.editing header{position:static}body.editing .blk{scroll-margin-top:12px}bod
 const SUPABASE_URL='https://olrkltugxmjmlbnaixmd.supabase.co';
 const SUPABASE_KEY='sb_publishable_GGj4XUY6n9TJw2zVlSoMzg_zhqFb9aN';
 const ADMIN_UID='bd7d9941-a052-4521-949c-f70547265387';
-const $=id=>document.getElementById(id),db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id),db=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+if(!db)showError('A ligação à base de dados não carregou. Verifique a internet e abra o site pelo endereço publicado, não pela pré-visualização do ficheiro.');
 const read=(k,d)=>{try{return JSON.parse(localStorage[k])??d}catch(e){return d}};
+const store=(k,v)=>{try{localStorage[k]=v}catch(e){}};
 const clone=o=>JSON.parse(JSON.stringify(o)),uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=u=>/^(https?:\/\/|#|tel:|mailto:)/i.test(u||'')?esc(u):'#';
@@ -96,7 +102,7 @@ saved=normalize(read('mpSettings',{}));S=clone(saved);
 const isOffer=p=>p.sale>0&&p.sale<p.price,cost=p=>isOffer(p)?p.sale:p.price;
 function filtered(f,c){let l=products;if(f==='Ofertas')l=l.filter(isOffer);if(f==='Novidades')l=l.slice(0,12);if(f==='Até 500 MT')l=l.filter(p=>cost(p)<=500);if(f==='Favoritos')l=l.filter(p=>favs.includes(p.id));if(f==='Categoria')l=l.filter(p=>p.category.trim().toLowerCase()===String(c||'').trim().toLowerCase());return l}
 const badge=p=>{const own=S.badges[p.id];if(!S.showBadge||own==='-')return '';const t=own||(isOffer(p)?S.badgeText.replace('{p}',Math.round((1-p.sale/p.price)*100)):'');return t?`<span class="badge" data-badge="${esc(p.id)}" style="background:${esc(S.badgeColor)}">${esc(t)}</span>`:(editing?`<span class="badge" data-badge="${esc(p.id)}" style="background:#666">+ etiqueta</span>`:'')};
-const card=p=>`<article class="card" data-p="${esc(p.id)}">${badge(p)}${S.showFav?`<button class="fav" aria-label="Favorito" onclick="fav('${esc(p.id)}')">${favs.includes(p.id)?'♥':'♡'}</button>`:''}<div class="ph" onclick="openProduct('${esc(p.id)}')">${p.images.map((u,i)=>`<img loading="lazy" class="${i?'':'on'}" src="${esc(u)}" alt="${esc(p.name)}">`).join('')}</div><div class="in"><h3>${esc(p.name)}</h3><div class="price">${money(cost(p))} ${isOffer(p)?`<del class="old">${money(p.price)}</del>`:''}</div><button onclick="addCart('${esc(p.id)}',1)">${esc(S.buyText)}</button></div></article>`;
+const card=p=>`<article class="card" data-p="${esc(p.id)}">${badge(p)}${S.showFav?`<button class="fav" aria-label="Favorito" onclick="fav('${esc(p.id)}')">${favs.includes(p.id)?'♥':'♡'}</button>`:''}<div class="ph" onclick="openProduct('${esc(p.id)}')">${p.images.map((u,i)=>`<img loading="lazy" class="${i?'':'on'}" src="${esc(u)}" alt="${esc(p.name)}">`).join('')}${p.images.length>1?`<span class="dots">${p.images.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</span>`:''}</div><div class="in"><h3>${esc(p.name)}</h3><div class="price">${money(cost(p))} ${isOffer(p)?`<del class="old">${money(p.price)}</del>`:''}</div><button onclick="addCart('${esc(p.id)}',1)">${esc(S.buyText)}</button></div></article>`;
 const shelf=(l,layout)=>`<div class="${layout==='Deslizar'?'strip':'grid'}">${l.map(card).join('')}</div>`;
 const waLink=()=>S.wa?'https://wa.me/'+S.wa.replace(/\D/g,''):'#';
 function blockHTML(b){
@@ -149,11 +155,11 @@ function badgeForm(id){const p=products.find(x=>x.id===id);if(!p)return;show('Et
  $('bsave').onclick=async()=>{const price=+$('bp').value,sale=+$('bs').value||0,t=$('bt').value.trim(),f=$('bf').value,c=$('bc').value;if(!(price>0)||sale<0||(sale&&sale>=price))return alert('O preço promocional deve ser menor que o preço.');
  try{if(price!==p.price||sale!==p.sale){await write(db.from('products').update({price,sale}).eq('id',id));await loadCloud()}change(()=>{S.badges={...S.badges,[id]:t};S.badgeText=f;S.badgeColor=c});closeModal()}catch(err){alert(err.message)}}}
 let turn=0;function spin(){if(!S.rotate)return;turn++;
- document.querySelectorAll('.ph').forEach(h=>{const im=h.children;if(im.length>1)[...im].forEach((x,i)=>x.classList.toggle('on',i===turn%im.length))});
+ document.querySelectorAll('.ph').forEach(h=>{const im=h.querySelectorAll('img');if(im.length>1)[im,h.querySelectorAll('.dots i')].forEach(l=>l.forEach((x,i)=>x.classList.toggle('on',i===turn%im.length)))});
  document.querySelectorAll('[data-banner]').forEach(el=>{const b=S.blocks.find(x=>x.id===el.dataset.banner);if(!b)return;const imgs=[b.img,...(b.items||[]).map(x=>x.img)].filter(Boolean);if(imgs.length>1)el.style.backgroundImage=`linear-gradient(#0006,#0006),url("${imgs[turn%imgs.length].replace(/"/g,'%22')}")`;
  if(b.promos&&promos.length){const all=[{name:b.title,desc:b.text},...promos],x=all[turn%all.length];el.querySelector('h1').textContent=x.name;el.querySelector('p').textContent=x.desc}})}
 let timer;function startSpin(){clearInterval(timer);timer=setInterval(spin,Math.max(2,+S.speed||3)*1000)}
-function fav(id){favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];localStorage.mpFavs=JSON.stringify(favs);render()}
+function fav(id){favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];store('mpFavs',JSON.stringify(favs));render()}
 
 /* ---------- janelas, produto, carrinho, cadastro ---------- */
 function show(t,h){$('modal').querySelector('b').textContent=t;$('mbody').innerHTML=h;$('modal').classList.add('show')}
@@ -161,7 +167,7 @@ function closeModal(){$('modal').classList.remove('show')}
 function info(k,t){show(t,`<p style="white-space:pre-line">${esc(S[k])}</p>`)}
 function openProduct(id){const p=products.find(x=>x.id===id);if(!p)return;show(p.name,`<img class="pic" id="big" src="${esc(p.images[0]||'')}" alt="" ${p.images[0]?'':'hidden'}><div class="strip">${p.images.map(s=>`<img src="${esc(s)}" alt="" width="55" height="55" onclick="$('big').src=this.src">`).join('')}</div><div class="price">${money(cost(p))}</div><p style="white-space:pre-line">${esc(p.desc)}</p><label>Quantidade</label><input id="dq" type="number" min="1" max="99" value="1"><p><button onclick="addCart('${esc(p.id)}',+$('dq').value)">${esc(S.buyText)}</button></p>`)}
 function addCart(id,n){n=Math.max(1,Math.min(99,Math.floor(n)||1));const x=cart.find(y=>y.id===id);if(x)x.qty+=n;else cart.push({id,qty:n});saveCart();openModal('cart')}
-function saveCart(){localStorage.mpCart=JSON.stringify(cart);render()}
+function saveCart(){store('mpCart',JSON.stringify(cart));render()}
 function qty(id,d){const x=cart.find(y=>y.id===id);if(x)x.qty+=d;cart=cart.filter(y=>y.qty>0);saveCart();openModal('cart')}
 const lines=()=>cart.map(x=>({...x,p:products.find(p=>p.id===x.id)})).filter(x=>x.p);
 function openModal(id){
@@ -177,7 +183,7 @@ async function loadCloud(){
  const [a,b,c]=await Promise.all([db.from('products').select('*').eq('active',true).order('created_at',{ascending:false}),db.from('Promos').select('*').eq('active',true).order('created_at',{ascending:false}),db.from('settings').select('value').eq('key','store').maybeSingle()]);
  for(const x of[a,b,c])if(x.error)throw x.error;
  products=(a.data||[]).map(fromP);promos=(b.data||[]).map(fromM);
- if(c.data?.value){saved=normalize(c.data.value);localStorage.mpSettings=JSON.stringify(saved);if(!dirty)S=clone(saved)}
+ if(c.data?.value){saved=normalize(c.data.value);store('mpSettings',JSON.stringify(saved));if(!dirty)S=clone(saved)}
  render()}
 async function uploadImage(file){
  try{const b=await createImageBitmap(file),k=Math.min(1,1400/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;const x=c.getContext('2d');const png=file.type==='image/png';if(!png){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}x.drawImage(b,0,0,c.width,c.height);const type=png?'image/png':'image/jpeg';file=new File([await new Promise(r=>c.toBlob(r,type,.82))],'f.'+(png?'png':'jpg'),{type})}catch(e){}
@@ -199,7 +205,7 @@ async function logout(){await db.auth.signOut();isAdmin=false;S=clone(saved);dir
 function change(fn,redraw=true){history.push(clone(S));if(history.length>50)history.shift();fn();dirty=true;render();if(redraw)panel()}
 function undo(){if(!history.length)return;S=history.pop();dirty=true;render();panel()}
 addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
-async function publish(){const btn=$('pubbtn');btn.disabled=true;try{const next={...clone(S),backup:{...saved,backup:undefined}};await write(db.from('settings').upsert({key:'store',value:next},{onConflict:'key'}));saved=clone(next);S=clone(next);dirty=false;localStorage.mpSettings=JSON.stringify(saved);alert('Publicado! Todos já vêem a nova versão.');btn.disabled=false;return true}catch(e){alert('Erro ao publicar: '+e.message)}btn.disabled=false;return false}
+async function publish(){const btn=$('pubbtn');btn.disabled=true;try{const next={...clone(S),backup:{...saved,backup:undefined}};await write(db.from('settings').upsert({key:'store',value:next},{onConflict:'key'}));saved=clone(next);S=clone(next);dirty=false;store('mpSettings',JSON.stringify(saved));alert('Publicado! Todos já vêem a nova versão.');btn.disabled=false;return true}catch(e){alert('Erro ao publicar: '+e.message)}btn.disabled=false;return false}
 
 /* campos do editor: cria o controlo e liga-o ao objecto */
 function field(host,obj,[key,label,type,opt]){
@@ -230,19 +236,24 @@ function panel(){
   btn('⬇ Guardar cópia do visual',()=>{const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})),download:'visual-loja.json'});a.click();a.remove()});
   btn('↺ Voltar à versão publicada antes',()=>saved.backup?change(()=>S=normalize(clone(saved.backup))):alert('Ainda não há versão anterior.'));
   el('label',{textContent:'Repor uma cópia guardada'});const i=el('input',{type:'file',accept:'.json'});i.onchange=async()=>{try{const v=JSON.parse(await i.files[0].text());if(!Array.isArray(v.blocks))throw 0;change(()=>S=normalize(v))}catch(e){alert('Ficheiro inválido.')}};
+  btn('🩺 Diagnóstico',diagnose);
   el('label',{textContent:'Mudar o meu código (palavra-passe)'});const np=el('input',{type:'password',autocomplete:'new-password',placeholder:'Pelo menos 8 caracteres'});btn('Guardar novo código',async()=>{if(np.value.length<8)return alert('Use pelo menos 8 caracteres.');const{error}=await db.auth.updateUser({password:np.value});alert(error?error.message:'Código alterado.');np.value=''});
   el('p',{},h);btn('Terminar sessão',logout,'danger')}
  h.scrollTop=top}
 $('tabs').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;panel();$('ebody').scrollTop=0}};
-function productForm(p){show(p?'Editar produto':'Novo produto',`<label>Nome *</label><input id="pn" value="${esc(p?.name)}"><label>Categoria</label><input id="pc" value="${esc(p?.category)}"><label>Preço (MT) *</label><input id="pp" type="number" min="0" step="0.01" value="${p?.price??''}"><label>Preço promocional</label><input id="ps" type="number" min="0" step="0.01" value="${p?.sale||''}"><label>Descrição</label><textarea id="pd" rows="4">${esc(p?.desc)}</textarea><label>Fotos (até 8${p?'; substituem as actuais':''})</label><input id="pi" type="file" accept="image/*" multiple><p><button id="psave">Guardar</button></p>`);
- $('psave').onclick=()=>saveItem('products',p,async()=>{const name=$('pn').value.trim(),price=+$('pp').value,sale=+$('ps').value||0;if(!name||$('pp').value===''||price<0)throw new Error('Preencha nome e preço.');if(sale<0||(sale&&sale>=price))throw new Error('O preço promocional deve ser menor que o preço.');const row={name,price,sale,category:$('pc').value.trim(),description:$('pd').value.trim()};const f=[...$('pi').files].slice(0,8);if(f.length||!p){row.images=[];for(const x of f)row.images.push(await uploadImage(x))}return row})}
+function productForm(p){show(p?'Editar produto':'Novo produto',`<label>Nome *</label><input id="pn" value="${esc(p?.name)}"><label>Categoria</label><input id="pc" value="${esc(p?.category)}"><label>Preço (MT) *</label><input id="pp" type="number" min="0" step="0.01" value="${p?.price??''}"><label>Preço promocional</label><input id="ps" type="number" min="0" step="0.01" value="${p?.sale||''}"><label>Descrição</label><textarea id="pd" rows="4">${esc(p?.desc)}</textarea><label>Fotos (até 8; junte 2 ou mais para rodarem)</label><div class="thumbs" id="pt"></div><input id="pi" type="file" accept="image/*" multiple><p><button id="psave">Guardar</button></p>`);
+ let keep=[...(p?.images||[])];const thumbs=()=>{$('pt').innerHTML=keep.map((u,i)=>`<div><img src="${esc(u)}" width="70" alt=""><br><button class="danger mini" data-i="${i}">✕</button></div>`).join('')};thumbs();$('pt').onclick=e=>{if(e.target.dataset.i!==undefined){keep.splice(+e.target.dataset.i,1);thumbs()}};
+ $('psave').onclick=()=>saveItem('products',p,async()=>{const name=$('pn').value.trim(),price=+$('pp').value,sale=+$('ps').value||0;if(!name||$('pp').value===''||price<0)throw new Error('Preencha nome e preço.');if(sale<0||(sale&&sale>=price))throw new Error('O preço promocional deve ser menor que o preço.');const row={name,price,sale,category:$('pc').value.trim(),description:$('pd').value.trim()};const f=[...$('pi').files];if(keep.length+f.length>8)throw new Error('No máximo 8 fotos.');row.images=[...keep];for(const x of f)row.images.push(await uploadImage(x));return row})}
 function promoForm(p){show(p?'Editar promoção':'Nova promoção',`<label>Título *</label><input id="mn" value="${esc(p?.name)}"><label>Descrição</label><textarea id="md">${esc(p?.desc)}</textarea><label>Imagem</label><input id="mi" type="file" accept="image/*"><p><button id="psave">Guardar</button></p>`);
  $('psave').onclick=()=>saveItem('Promos',p,async()=>{const title=$('mn').value.trim();if(!title)throw new Error('Escreva o título.');const row={title,description:$('md').value.trim()};if($('mi').files[0]){const u=await uploadImage($('mi').files[0]);row.images=[u];row.image=u}return row})}
 async function saveItem(table,p,build){const b=$('psave');b.disabled=true;try{const row={...await build(),active:true};await write(p?db.from(table).update(row).eq('id',p.id):db.from(table).insert(row));closeModal();await loadCloud();panel()}catch(e){alert(e.message);b.disabled=false}}
 async function remove(table,id){if(!confirm('Remover da loja?'))return;try{await write(db.from(table).update({active:false}).eq('id',id));await loadCloud();panel()}catch(e){alert(e.message)}}
 async function removed(){const{data,error}=await db.from('products').select('*').eq('active',false);if(error)return alert(error.message);show('Produtos removidos',(data||[]).map(p=>`<div class="line"><span>${esc(p.name)}</span><button class="mini" data-r="${esc(p.id)}">Recuperar</button></div>`).join('')||'<p>Nenhum.</p>');$('mbody').onclick=async e=>{const id=e.target.dataset.r;if(!id)return;try{await write(db.from('products').update({active:true}).eq('id',id));closeModal();await loadCloud();panel()}catch(err){alert(err.message)}}}
 
+async function diagnose(){const out=['Produtos carregados: '+products.length,'Produtos com 2+ fotos (rodam): '+products.filter(p=>p.images.length>1).length,'Rotação ligada: '+(S.rotate?'sim':'não')];
+ for(const[t,q]of[['Gravar o visual',()=>db.from('settings').upsert({key:'store',value:saved},{onConflict:'key'})],['Gravar produtos',()=>products[0]?db.from('products').update({name:products[0].name}).eq('id',products[0].id):null]]){try{const x=q();if(!x){out.push(t+': sem produtos para testar');continue}await write(x);out.push(t+': OK')}catch(e){out.push(t+': FALHOU - '+e.message)}}
+ show('Diagnóstico',`<p style="white-space:pre-line">${esc(out.join('\n'))}</p>`)}
 render();startSpin();
-loadCloud().catch(e=>{console.error(e);alert('Não foi possível carregar a loja online. Verifique a ligação.')});
-db.auth.getSession().then(({data})=>{isAdmin=data.session?.user.id===ADMIN_UID;if(location.hash==='#gestao')openAdmin()});
+if(db)loadCloud().catch(e=>{console.error(e);showError('Não foi possível carregar a loja: '+e.message)});
+if(db)db.auth.getSession().then(({data})=>{isAdmin=data.session?.user.id===ADMIN_UID;if(location.hash==='#gestao')openAdmin()});
 </script></body></html>
