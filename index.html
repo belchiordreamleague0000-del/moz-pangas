@@ -1,342 +1,216 @@
 <!doctype html>
-<html lang="pt">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MOZ PANGAS | Loja online</title>
+<html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MOZ PANGAS | Loja online</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--green:#078b50;--dark:#075c39;--accent:#b9ef35;--bg:#f5f8f5;--ink:#17231c;--card:#fff}
-*{box-sizing:border-box}body{margin:0;font:15px/1.5 Arial,sans-serif;background:var(--bg);color:var(--ink)}
-button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;background:var(--green);color:white;font-weight:700}
-button:disabled{opacity:.6;cursor:wait}.wrap{max-width:1180px;margin:auto;padding:0 18px}
-.top{background:var(--dark);color:#fff;padding:8px;text-align:center;font-size:13px}
-.nav{background:white;position:sticky;top:0;z-index:5;box-shadow:0 2px 12px #0001}
-.navin{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}
-.logo{font-size:24px;font-weight:900;color:var(--dark);letter-spacing:-1px}.logo span{color:var(--green)}
-.navbtns{display:flex;gap:8px;flex-wrap:wrap}.outline{background:white;color:var(--dark);border:1px solid #cbd9ce}
-.hero{margin:20px auto;border-radius:18px;overflow:hidden;min-height:190px;background:linear-gradient(110deg,var(--dark),var(--green));color:white;display:flex;align-items:center;padding:30px;position:relative}
-.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
-.hero.hasimg:after{content:'';position:absolute;inset:0;background:#002d1b66}
-.herotxt{position:relative;z-index:1;max-width:600px}.hero h1{font-size:clamp(27px,5vw,44px);line-height:1.08;margin:0 0 8px}
-.hero p{margin:0 0 14px}.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:28px 0 14px}
-.sectionhead h2{margin:0;font-size:23px}.muted{color:#68766d}
-.promos{display:flex;gap:14px;overflow:auto;padding-bottom:6px}
-.promo{min-width:210px;background:#e8f5e9;border-radius:14px;padding:16px;border:1px solid #d3e8d6}
-.promo b{display:block;font-size:17px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:15px}
-.product{background:white;border:1px solid #e7ece8;border-radius:15px;overflow:hidden;box-shadow:0 3px 12px #15351d08;cursor:pointer}
-.photos{height:190px;position:relative;background:#edf2ed;overflow:hidden}.photos img{width:100%;height:100%;object-fit:cover;display:none}
-.photos img.active{display:block;animation:fade .45s}@keyframes fade{from{opacity:.5}to{opacity:1}}
-.dots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:5px}
-.dots i{width:6px;height:6px;border-radius:50%;background:#ffffff99}.dots i.on{background:white}
-.pbody{padding:13px}.pbody h3{font-size:16px;margin:0 0 6px}.price{font-weight:900;color:var(--dark);font-size:19px}
-.old{text-decoration:line-through;color:#87918a;font-size:13px;margin-left:7px}
-.tag{display:inline-block;background:#e5f7df;color:#28632d;border-radius:20px;padding:3px 8px;font-size:11px;font-weight:bold;margin-bottom:7px}
-.pbody button{width:100%;margin-top:10px;position:relative;z-index:1}
-.foot{background:#102d20;color:#e7f1e9;margin-top:40px;padding:32px 0}
-.footgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:22px}
-.foot h3{color:white;margin:0 0 8px}.foot p{margin:5px 0;color:#c8d7cc}.foot small{color:#aabbb0}
-.modal{display:none;position:fixed;inset:0;background:#0008;z-index:10;align-items:center;justify-content:center;padding:15px}
-.modal.show{display:flex}.panel{background:white;border-radius:16px;padding:20px;width:min(680px,100%);max-height:90vh;overflow:auto}
-.panel h2{margin-top:0}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fields .full{grid-column:1/-1}
-input,textarea,select{width:100%;padding:10px;border:1px solid #ccd8ce;border-radius:9px;background:white}
-label{font-size:13px;font-weight:700;display:block;margin-bottom:4px}
-.rowline{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid #edf0ed}
-.admin{display:none}.admin.show{display:block}.notice{background:#eff8ed;padding:12px;border-radius:10px;font-size:13px}
-.cartcount{background:var(--accent);color:#163a20;border-radius:20px;padding:2px 7px;margin-left:4px}
-@media(max-width:600px){.fields{grid-template-columns:1fr}.hero{padding:23px;min-height:175px}.photos{height:170px}}
-.detailpanel{position:relative;background:#fff;border-radius:18px;width:min(920px,100%);max-height:94vh;overflow:auto;display:grid;grid-template-columns:1.05fr .95fr;box-shadow:0 18px 60px #0003}
-.detailclose{position:absolute;right:12px;top:12px;z-index:3;border-radius:50%;width:40px;height:40px;padding:0;background:#fff}
-.detailgallery{background:#f3f5f3;min-height:430px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px}
-.detailgallery>img{width:100%;height:390px;object-fit:contain}
-.detailthumbs{display:flex;gap:8px;overflow:auto;padding:10px}
-.detailthumbs img{width:48px;height:48px;object-fit:cover;border:2px solid transparent;border-radius:8px;cursor:pointer;background:white}
-.detailthumbs img.selected{border-color:var(--green)}
-.detailinfo{padding:34px 28px 24px}.detailbrand{font-size:11px;letter-spacing:1px;color:var(--green);font-weight:800}
-.detailinfo h2{font-size:27px;line-height:1.2;margin:12px 0}.detailrating{color:#75bd18;font-size:18px;margin:12px 0}
-.detailrating span{color:#7b857e;font-size:12px;margin-left:8px}.detailprice{font-size:29px;font-weight:900;margin:16px 0;color:#111}
-.detailprice del{font-size:15px;color:#858585;font-weight:400;margin-left:9px}
-.detailstock{font-size:12px;color:var(--green);padding:10px 0;border-top:1px solid #edf0ed;border-bottom:1px solid #edf0ed}
-.detailqty{display:flex;align-items:center;gap:15px;margin:18px 0}.detailqty span{margin-right:auto;font-weight:700}
-.detailqty button{width:38px;height:38px;padding:0;border-radius:50%}
-.detailactions{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:sticky;bottom:0;background:#fff;padding:10px 0}
-.detailactions button{border-radius:30px;min-height:52px}.detailactions .outline{border:1px solid #111;color:#111}
-.detailpayment{font-size:11px;color:#737d75;background:#f5f8f5;border-radius:9px;padding:10px;margin-top:8px}
-.editbtn{background:#edf7ef;color:var(--dark);border:1px solid #cfe4d3}
-@media(max-width:650px){.detailpanel{display:block;border-radius:0;max-height:100vh;height:100%;overflow:auto}
-.detailgallery{min-height:0;padding:8px 12px 4px}.detailgallery>img{height:43vh;min-height:250px}
-.detailinfo{padding:18px 18px 95px}.detailinfo h2{font-size:23px}.detailprice{font-size:27px}
-.detailactions{position:fixed;bottom:0;left:0;right:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px #0001;z-index:2}
-.detailclose{position:fixed;top:12px;right:12px}}
-
-.searchbar{padding:0 18px 12px}.navin{padding-left:18px!important;padding-right:18px!important}.searchbar input{border:2px solid var(--green);border-radius:30px;padding:11px 18px}
-.chips{display:flex;gap:8px;overflow:auto;margin-top:14px;padding-bottom:4px}.chips button{white-space:nowrap;background:#fff;color:var(--dark);border:1px solid #cbd9ce;border-radius:30px}.chips button.on{background:var(--green);color:#fff}
-.hero{background-size:200% 200%;animation:flow 8s ease infinite alternate}@keyframes flow{to{background-position:100% 100%}}
-.offers{background:linear-gradient(120deg,#e8401c,#ff8a00);border-radius:16px;padding:14px;margin-top:20px;color:#fff}.offers h2{margin:0}.offers .strip{display:flex;gap:10px;overflow:auto;margin-top:10px}.offers .product{min-width:165px;max-width:165px;color:var(--ink)}
-.product{position:relative;transition:transform .2s,box-shadow .2s}.product:hover{transform:translateY(-4px);box-shadow:0 10px 24px #0002}
-.badge{position:absolute;top:8px;left:8px;z-index:2;background:#e8401c;color:#fff;font-weight:900;border-radius:20px;padding:3px 9px;font-size:12px}
-.product .fav{position:absolute;top:7px;right:7px;z-index:2;width:34px;height:34px;padding:0;margin:0;border-radius:50%;background:#fff;color:#e8401c;font-size:18px}
-.product .price{color:#e8401c}
-@media(max-width:600px){.grid{grid-template-columns:1fr 1fr;gap:9px}.pbody{padding:9px}.pbody p{display:none}.pbody button{font-size:13px;padding:9px 4px}.navin{padding:10px 0}.navbtns button{padding:8px 10px;font-size:13px}.logo{font-size:19px}}
-</style>
-</head>
-<body>
-<div class="top" id="topline">Atendimento em Maputo • Encomendas simples e seguras</div>
-<header class="nav"><div class="wrap navin"><div class="logo">MOZ <span>PANGAS</span></div>
-<div class="navbtns"><button class="outline" onclick="openModal('register')">Criar cadastro</button>
-<button onclick="openModal('cart')">Carrinho <span class="cartcount" id="count">0</span></button></div></div><div class="wrap searchbar"><input id="search" type="search" placeholder="🔍 O que procura hoje?"></div></header>
-<main class="wrap">
-<section class="hero" id="hero"><img id="heroimg" alt="Banner da loja"><div class="herotxt">
-<h1 id="herotitle">Boas compras. Boas escolhas.</h1><p id="herosub">Descubra produtos seleccionados para o seu dia a dia.</p>
-<button onclick="document.getElementById('catalogo').scrollIntoView({behavior:'smooth'})">Explorar produtos</button></div></section>
-<div class="chips" id="chips"></div><section class="offers" id="offers" hidden><h2>🔥 Ofertas</h2><b id="timer"></b><div class="strip" id="offerstrip"></div></section><section id="promosec"><div class="sectionhead"><h2>Ofertas em destaque</h2><span class="muted">Oportunidades especiais</span></div><div class="promos" id="promos"></div></section>
-<section id="catalogo"><div class="sectionhead"><h2>Todos os produtos</h2><span class="muted" id="prodcount"></span></div><div class="grid" id="products"></div><div id="more" style="height:40px"></div></section>
-</main>
-<footer class="foot"><div class="wrap footgrid">
-<div><h3>MOZ PANGAS</h3><p>Escolhas práticas, atendimento próximo.</p><p>Maputo, Moçambique</p></div>
-<div><h3>Atendimento</h3><p id="footphone">WhatsApp: configure na gestão da loja</p><p>Encomendas e apoio ao cliente</p></div>
-<div><h3>Informações</h3><p><a href="#" style="color:inherit" onclick="openModal('pay');return false">Pagamento e entrega</a></p><p><a href="#" style="color:inherit" onclick="openModal('terms');return false">Termos, trocas e devoluções</a></p><p><a href="#" style="color:inherit" onclick="openModal('priv');return false">Privacidade e dados</a></p></div>
-<div><h3>Dados institucionais</h3><p id="legaltext">Espaço para inserir NUIT, alvará, registo e licenças aplicáveis.</p>
-<small>Os dados legais devem ser preenchidos apenas com informação verdadeira e verificável.</small></div></div>
-<div class="wrap" style="border-top:1px solid #ffffff22;margin-top:22px;padding-top:15px"><small>© <span id="year"></span> MOZ PANGAS. Todos os direitos reservados.</small></div></footer>
-
-<div class="modal" id="productdetail"><div class="detailpanel">
-<button class="detailclose outline" onclick="closeModal('productdetail')">✕</button>
-<div class="detailgallery"><img id="detailmain" alt="Fotografia do produto"><div id="detailthumbs" class="detailthumbs"></div></div>
-<div class="detailinfo"><div class="detailbrand">MOZ PANGAS • PRODUTO SELECCIONADO</div><h2 id="detailname"></h2>
-<div class="detailprice" id="detailprice"></div>
-<p id="detaildesc" class="muted"></p><div class="detailstock">✓ Encomenda sujeita à confirmação de disponibilidade</div>
-<div class="detailqty"><span>Quantidade</span><button class="outline" onclick="detailQty(-1)">−</button><b id="detailqty">1</b><button class="outline" onclick="detailQty(1)">+</button></div>
-<div class="detailactions"><button class="outline" onclick="detailAddToCart()">Comprar</button><button onclick="detailBuyNow()">Compre Agora</button></div>
-<p class="detailpayment">Pagamento presencial, preferencialmente IZI ou BCI. M-Pesa apenas depois de receber o produto. Sem pagamento antecipado.</p></div></div></div>
-
-<div class="modal" id="pay"><div class="panel"><h2>Pagamento e entrega</h2><p>Não pedimos pagamento antecipado. Paga presencialmente, de preferência por IZI ou BCI. Com M-Pesa, transfere apenas depois de receber o produto.</p><p>A encomenda só fica confirmada depois de confirmarmos pelo WhatsApp a disponibilidade, o preço total, o custo de entrega, o local e a data.</p><button onclick="closeModal('pay')">Fechar</button></div></div><div class="modal" id="terms"><div class="panel"><h2>Termos, trocas e devoluções</h2><p>Os preços estão em meticais (MT). Os produtos estão sujeitos a disponibilidade.</p><p>Verifique o produto no momento da entrega.</p><p>Pode pedir troca ou devolução até 7 dias após a entrega, com o produto completo, sem danos causados pelo uso e com comprovativo da compra.</p><p>Se o produto tiver defeito ou não corresponder à descrição, contacte-nos para troca, reparação ou reembolso. Estas condições não limitam os direitos do consumidor previstos na lei moçambicana.</p><button onclick="closeModal('terms')">Fechar</button></div></div><div class="modal" id="priv"><div class="panel"><h2>Privacidade e dados</h2><p>Recolhemos os dados que nos fornece (nome, contacto e endereço) apenas para atendimento e gestão de encomendas. Não vendemos os seus dados.</p><p>O cadastro é guardado numa folha Google e o catálogo da loja no serviço Supabase. O carrinho e os favoritos ficam no seu navegador. As encomendas enviadas passam pelo WhatsApp.</p><p>Pode pedir para consultar, corrigir ou apagar os seus dados através do nosso WhatsApp.</p><button onclick="closeModal('priv')">Fechar</button></div></div><div class="modal" id="register"><div class="panel"><div class="sectionhead"><h2>Cadastro de cliente</h2><button class="outline" onclick="closeModal('register')">Fechar</button></div>
-<form id="regform"><div class="fields"><div><label>Primeiro nome *</label><input name="firstName" required></div>
-<div><label>Último nome *</label><input name="lastName" required></div><div><label>Telefone *</label><input name="phone" required></div>
-<div><label>E-mail</label><input name="email" type="email"></div><div><label>Província</label><input name="province"></div>
-<div><label>Distrito</label><input name="district"></div><div><label>Bairro</label><input name="neighborhood"></div>
-<div><label>Endereço</label><input name="address"></div>
-<div class="full"><label><input type="checkbox" name="consent" required style="width:auto"> Aceito a utilização dos meus dados para atendimento e gestão de encomendas.</label></div></div>
-<p class="muted" id="regstatus">Os dados serão enviados para a folha de clientes quando a ligação estiver configurada.</p><button type="submit">Enviar cadastro</button></form></div></div>
-
-<div class="modal" id="cart"><div class="panel"><div class="sectionhead"><h2>O meu carrinho</h2><button class="outline" onclick="closeModal('cart')">Fechar</button></div>
-<div id="cartitems"></div><div class="rowline"><b>Total indicativo</b><b id="total">0 MT</b></div>
-<p class="notice">Pagamento presencial, preferencialmente IZI ou BCI. Se escolher M-Pesa, a transferência será feita apenas depois de receber o produto. Não é necessário pagar antecipadamente.</p>
-<button style="width:100%" onclick="checkout()">Finalizar pelo WhatsApp</button></div></div>
-
-<div class="modal" id="admin"><div class="panel"><div class="sectionhead"><h2>Gestão da MOZ PANGAS</h2><button class="outline" onclick="closeModal('admin')">Fechar</button></div>
-<div id="login"></div><div class="admin" id="adminbody">
-<div class="sectionhead"><h3>Identidade e apresentação</h3></div><div class="fields">
-<div><label>Cor principal</label><input type="color" id="c1" value="#078b50"></div><div><label>Cor escura</label><input type="color" id="c2" value="#075c39"></div>
-<div><label>Cor de destaque</label><input type="color" id="c3" value="#b9ef35"></div><div><label>Texto superior</label><input id="topedit"></div>
-<div class="full"><label>Título do banner</label><input id="titleedit"></div><div class="full"><label>Texto do banner</label><input id="subedit"></div>
-<div class="full"><label>Imagem do banner (ficheiro)</label><input id="bannerfile" type="file" accept="image/*"></div>
-<div><label>WhatsApp (258...)</label><input id="waedit" placeholder="2588XXXXXXXX"></div>
-<div><label>Fim das ofertas (data real)</label><input id="offerend" type="datetime-local"></div><div><label>Texto institucional / NUIT / licenças</label><input id="legaledit" placeholder="Preencher apenas dados oficiais"></div>
-<div class="full"><label>Ligação Google Apps Script para guardar cadastros</label><input id="endpoint" placeholder="https://script.google.com/macros/s/.../exec"></div></div>
-<button onclick="saveSettings()" style="margin-top:12px">Guardar apresentação</button><hr>
-<h3>Adicionar produto</h3><div class="fields"><div><label>Nome *</label><input id="pn"></div><div><label>Categoria</label><input id="pc"></div>
-<div><label>Preço (MT) *</label><input id="pp" type="number" min="0" step="0.01"></div>
-<div><label>Preço promocional (MT)</label><input id="ps" type="number" min="0" step="0.01"></div>
-<div class="full"><label>Descrição</label><textarea id="pd" rows="2"></textarea></div>
-<div class="full"><label>Fotografias (selecciona várias; até 8)</label><input id="pimgs" type="file" accept="image/*" multiple></div></div>
-<button id="saveproductbtn" onclick="addProduct()">Adicionar produto</button>
-<h3>Promoção / faixa de destaque</h3><div class="fields"><div><label>Título</label><input id="promon"></div><div><label>Descrição curta</label><input id="promod"></div></div>
-<button onclick="addPromo()">Adicionar promoção</button><hr><h3>Produtos publicados</h3><div id="adminproducts"></div>
-<button class="outline" onclick="logout()">Terminar sessão</button></div></div></div>
-<div style="position:fixed;bottom:10px;right:10px;z-index:4"><button class="outline" onclick="openModal('admin')" title="Gestão">⚙ Gestão</button></div>
-
+:root{--green:#078b50;--dark:#075c39;--accent:#b9ef35;--bg:#f5f8f5;--ink:#17231c;--sale:#e8401c;--r:15px;--font:Arial,sans-serif;--cols:2}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 var(--font);background:var(--bg);color:var(--ink)}[hidden]{display:none!important}
+button,input,textarea,select{font:inherit}button,.btn{cursor:pointer;border:0;border-radius:var(--r);padding:10px 14px;background:var(--green);color:#fff;font-weight:700;text-decoration:none;display:inline-block}
+.o{background:#fff;color:#17231c;border:1px solid #cbd9ce}.danger{background:#b3261e}button:disabled{opacity:.6}
+input,textarea,select{width:100%;padding:10px;border:1px solid #ccd8ce;border-radius:9px;background:#fff;color:#17231c}input[type=checkbox]{width:auto}input[type=color]{height:42px;padding:3px}
+label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
+.wrap{max-width:1180px;margin:auto;padding:0 14px}.top{background:var(--dark);color:#fff;padding:7px;text-align:center;font-size:13px}
+header{background:#fff;color:#17231c;position:sticky;top:0;z-index:5;box-shadow:0 2px 12px #0001;padding:10px 0}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}.logo{font-size:21px;font-weight:900;color:var(--dark)}.logo img{height:38px;display:block}
+#search{margin-top:9px;border:2px solid var(--green);border-radius:30px}
+.chips,.strip{display:flex;gap:10px;overflow:auto;padding-bottom:6px}.chips{margin-top:12px}.chips button{white-space:nowrap;border-radius:30px}
+.blk{margin:16px 0;position:relative}.blk h2{margin:0 0 10px;font-size:21px}
+.banner{border-radius:var(--r);min-height:190px;padding:24px;display:flex;flex-direction:column;justify-content:center;color:#fff;background:linear-gradient(110deg,var(--dark),var(--green)) center/cover}.banner h1{margin:0 0 8px;font-size:clamp(26px,5vw,44px);line-height:1.1}.banner p{margin:0 0 12px}
+.box{border-radius:var(--r);padding:18px}.center{text-align:center}
+.grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:10px}@media(min-width:800px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{background:#fff;color:#17231c;border-radius:var(--r);overflow:hidden;position:relative;box-shadow:0 3px 12px #0001;transition:transform .2s;display:flex;flex-direction:column}.card:hover{transform:translateY(-4px)}
+.strip>.card{min-width:165px;max-width:165px}.card .ph{aspect-ratio:1;background:#edf2ed;cursor:pointer}.card .ph img{width:100%;height:100%;object-fit:cover}
+.card .in{padding:10px;display:flex;flex-direction:column;flex:1}.card h3{margin:0 0 5px;font-size:15px}.price{font-weight:900;color:var(--sale);font-size:18px}.old{color:#888;font-size:12px}.card .in button{margin-top:auto;font-size:13px}
+.badge{position:absolute;top:8px;left:8px;background:var(--sale);color:#fff;border-radius:20px;padding:2px 9px;font-size:12px;font-weight:900}
+.card .fav{position:absolute;top:6px;right:6px;width:34px;height:34px;padding:0;border-radius:50%;background:#fff;color:var(--sale)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.tile{background:#fff;color:#17231c;border-radius:var(--r);padding:14px}.tile img,.pic{width:100%;border-radius:var(--r);display:block}.tile b{display:block}
+details{background:#fff;color:#17231c;border-radius:var(--r);padding:12px;margin-bottom:8px}
+iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:var(--r)}
+footer{background:#102d20;color:#e7f1e9;padding:26px 0 90px;margin-top:30px;white-space:pre-line}footer a{color:#fff;display:block}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:20;align-items:center;justify-content:center;padding:12px}.modal.show{display:flex}
+.panel{background:#fff;color:#17231c;border-radius:16px;padding:18px;width:min(650px,100%);max-height:92vh;overflow:auto}
+.line{display:flex;gap:6px;align-items:center;justify-content:space-between;border-bottom:1px solid #eee;padding:8px 0}
+#float{position:fixed;right:10px;bottom:10px;z-index:8}
+#editor{position:fixed;z-index:15;left:0;right:0;bottom:0;height:58vh;background:#fff;color:#17231c;box-shadow:0 -5px 30px #0004;border-radius:18px 18px 0 0;display:flex;flex-direction:column}
+#ehead{padding:8px;border-bottom:1px solid #eee}#tabs{display:flex;gap:5px;overflow:auto;margin-top:7px}#tabs button{white-space:nowrap}
+#ebody{overflow:auto;padding:10px 14px 40px;flex:1}
+.palette{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.palette button{background:#eef7ee;color:#17231c;font-size:12px}
+.item{border:1px solid #dde7df;border-radius:12px;padding:8px;margin:8px 0}.item.sel{border:2px solid var(--green)}.mini{padding:6px 9px;font-size:13px}
+body.editing header{position:static}body.editing .blk{scroll-margin-top:12px}body.editing{padding-bottom:60vh}body.editing .blk{outline:2px dashed #0003;outline-offset:3px;cursor:pointer}
+@media(min-width:900px){#editor{left:auto;top:0;height:auto;width:390px;border-radius:0}body.editing{padding:0 390px 0 0}}
+</style></head><body>
+<div class="top" id="topline"></div>
+<header><div class="wrap"><div class="row"><div class="logo" id="logo"></div><div><button class="o" id="regbtn" onclick="openModal('register')">Cadastro</button> <button onclick="openModal('cart')">🛒 <span id="count">0</span></button></div></div><input id="search" type="search"></div></header>
+<main class="wrap"><div class="chips" id="chips"></div><div id="blocks"></div></main>
+<footer><div class="wrap" id="foot"></div></footer>
+<button class="o" id="float" onclick="openAdmin()">⚙ Gestão</button>
+<div id="editor" hidden><div id="ehead"><div class="row"><b>✏️ Editar loja</b><span><button class="o mini" onclick="undo()">↶</button> <button class="mini" id="pubbtn" onclick="publish()">Publicar</button> <button class="o mini" onclick="closeEditor()">Sair</button></span></div><div id="tabs"></div></div><div id="ebody"></div></div>
+<div class="modal" id="modal"><div class="panel"><div class="row"><b></b><button class="o mini" onclick="closeModal()">✕</button></div><div id="mbody"></div></div></div>
 <script>
-/* CONFIGURAÇÃO DO SUPABASE — chave publishable, própria para frontend. */
 const SUPABASE_URL='https://olrkltugxmjmlbnaixmd.supabase.co';
 const SUPABASE_KEY='sb_publishable_GGj4XUY6n9TJw2zVlSoMzg_zhqFb9aN';
 const ADMIN_UID='bd7d9941-a052-4521-949c-f70547265387';
-const $=id=>document.getElementById(id);
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let products=[],cart=JSON.parse(localStorage.mpCart||'[]'),promos=[];
-let settings=JSON.parse(localStorage.mpSettings||'{}'),activeProduct=null,detailQuantity=1,editingId=null;
+const $=id=>document.getElementById(id),db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const read=(k,d)=>{try{return JSON.parse(localStorage[k])??d}catch(e){return d}};
+const clone=o=>JSON.parse(JSON.stringify(o)),uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safe=u=>/^(https?:\/\/|#|tel:|mailto:)/i.test(u||'')?esc(u):'#';
 const money=n=>Number(n||0).toLocaleString('pt-MZ')+' MT';
-const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function persistCart(){localStorage.mpCart=JSON.stringify(cart)}
-function openModal(id){$(id).classList.add('show')}
-function closeModal(id){$(id).classList.remove('show')}
+let products=[],promos=[],cart=read('mpCart',[]),favs=read('mpFavs',[]),isAdmin=false,saved,S,history=[],dirty=false,tab='add',sel=null,cat='Todos',limit=12;
 
-function productFromDB(p){return{id:String(p.id),name:p.name||'',price:Number(p.price||0),sale:Number(p.sale||0),category:p.category||'',desc:p.description||'',images:Array.isArray(p.images)?p.images:[],stock:Number(p.stock||0),active:p.active!==false}}
-function promoFromDB(p){return{id:String(p.id),name:p.title||'',desc:p.description||'',images:Array.isArray(p.images)?p.images:(p.image?[p.image]:[])}}
+/* ---------- blocos disponíveis: [chave, nome, tipo, opções] ---------- */
+const bg=['bg','Cor de fundo','color'],fg=['fg','Cor do texto','color'],title=['title','Título','text'];
+const B={
+ banner:['🖼️ Banner',[title,['text','Texto','area'],['img','Imagem de fundo','image'],['button','Texto do botão','text'],['link','Ligação (vazio = produtos)','text'],fg],{title:'Boas compras. Boas escolhas.',text:'Produtos seleccionados para si.',button:'Explorar produtos',fg:'#ffffff'}],
+ products:['🛍️ Produtos',[title,['filter','Mostrar','select',['Todos','Ofertas','Novidades','Até 500 MT','Favoritos','Categoria']],['category','Nome da categoria','text'],['layout','Disposição','select',['Grelha','Deslizar']],['max','Máximo (0 = todos)','number'],bg,fg],{title:'Todos os produtos',filter:'Todos',layout:'Grelha',max:0}],
+ promos:['📣 Promoções',[title],{title:'Ofertas em destaque'}],
+ countdown:['⏳ Contagem',[title,['end','Termina em (data real)','datetime-local'],bg,fg],{title:'A oferta termina em',bg:'#e8401c',fg:'#ffffff'}],
+ text:['📝 Texto',[title,['text','Texto','area'],['align','Alinhar','select',['Esquerda','Centro']],bg,fg],{title:'Título',text:'Escreva aqui.',bg:'#ffffff'}],
+ image:['📷 Imagem',[['img','Imagem','image'],['link','Ligação ao tocar','text']],{}],
+ gallery:['🎞️ Galeria',[title,['items','Fotos','list',[['img','Foto','image'],['title','Legenda','text']]]],{title:'Galeria',items:[{}]}],
+ features:['✅ Vantagens',[title,['items','Cartões','list',[['icon','Emoji','text'],['title','Título','text'],['text','Texto','text']]]],{title:'Porquê comprar aqui',items:[{icon:'🚚',title:'Entrega',text:'Combinada pelo WhatsApp'},{icon:'🤝',title:'Sem adiantamento',text:'Paga presencialmente'}]}],
+ faq:['❓ Perguntas',[title,['items','Perguntas','list',[['title','Pergunta','text'],['text','Resposta','area']]]],{title:'Perguntas frequentes',items:[{title:'Como encomendo?',text:'Junte ao carrinho e finalize pelo WhatsApp.'}]}],
+ video:['▶️ Vídeo',[title,['url','Ligação do YouTube','text']],{title:'Vídeo'}],
+ button:['🔘 Botão',[['label','Texto','text'],['link','Ligação (vazio = WhatsApp)','text'],bg,fg],{label:'Falar no WhatsApp'}],
+ spacer:['↕️ Espaço',[['size','Altura','range',[5,150]]],{size:30}]
+};
+const make=(t,extra={})=>({id:uid(),type:t,...clone(B[t][2]),...extra});
+const THEMES={Verde:['#078b50','#075c39','#b9ef35','#f5f8f5','#17231c'],Laranja:['#e8590c','#9a3412','#ffd43b','#fff7ed','#241a14'],Azul:['#1565c0','#0d3b73','#ffca28','#f3f7fc','#132033'],Rosa:['#d6336c','#8a1c46','#ffd6e7','#fff5f8','#2b1620'],Escuro:['#12a866','#052e1d','#b9ef35','#101412','#eef5f0']};
 
-async function loadCloud(){
-  const [pr,pm,st]=await Promise.all([
-    db.from('products').select('*').eq('active',true).order('created_at',{ascending:false}),
-    db.from('Promos').select('*').eq('active',true).order('created_at',{ascending:false}),
-    db.from('settings').select('value').eq('key','store').maybeSingle()
-  ]);
-  if(pr.error)throw pr.error;if(pm.error)throw pm.error;if(st.error)throw st.error;
-  products=(pr.data||[]).map(productFromDB);promos=(pm.data||[]).map(promoFromDB);
-  if(st.data&&st.data.value&&typeof st.data.value==='object'){settings=st.data.value;localStorage.mpSettings=JSON.stringify(settings)}
-  applySettings();render();
-}
-async function uploadImage(file){
-  const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
-  const path=Date.now()+'-'+Math.random().toString(36).slice(2,10)+'.'+ext;
-  const {error}=await db.storage.from('product-images').upload(path,file,{upsert:false,contentType:file.type||'image/jpeg'});
-  if(error)throw error;
-  return db.storage.from('product-images').getPublicUrl(path).data.publicUrl;
-}
-async function uploadLegacyImage(src){
-  if(typeof src!=='string'||!src.startsWith('data:'))return src;
-  const blob=await(await fetch(src)).blob(),type=blob.type||'image/jpeg',ext=type.split('/')[1]||'jpg';
-  return uploadImage(new File([blob],'imagem-antiga.'+ext,{type}));
-}
-async function offerLegacyImport(){
-  if(localStorage.mpSupabaseMigrated==='yes')return;
-  const oldP=JSON.parse(localStorage.mpProducts||'[]'),oldM=JSON.parse(localStorage.mpPromos||'[]'),oldS=JSON.parse(localStorage.mpSettings||'{}');
-  if(!oldP.length&&!oldM.length&&!Object.keys(oldS).length)return;
-  if(!confirm('Encontrámos dados antigos neste navegador: '+oldP.length+' produto(s) e '+oldM.length+' promoção(ões). Importar para a nuvem? Os dados antigos não serão apagados.'))return;
-  try{
-    for(const p of oldP){
-      const images=[];for(const src of(p.images||[]).slice(0,8))images.push(await uploadLegacyImage(src));
-      const {error}=await db.from('products').insert({name:p.name||'Produto',price:Number(p.price||0),sale:Number(p.sale||0),description:p.desc||'',category:p.category||'',images,stock:Number(p.stock||0),active:true});
-      if(error)throw error;
-    }
-    for(const p of oldM){
-      const images=[];for(const src of(p.images||[]).slice(0,8))images.push(await uploadLegacyImage(src));
-      const {error}=await db.from('Promos').insert({title:p.name||'Promoção',description:p.desc||'',images,image:images[0]||null,active:true});
-      if(error)throw error;
-    }
-    if(Object.keys(oldS).length){
-      const next={...oldS};if(next.banner&&next.banner.startsWith('data:'))next.banner=await uploadLegacyImage(next.banner);
-      const {error}=await db.from('settings').upsert({key:'store',value:next},{onConflict:'key'});if(error)throw error;
-    }
-    localStorage.mpSupabaseMigrated='yes';alert('Importação concluída. Os dados locais antigos foram preservados.');await loadCloud();
-  }catch(err){console.error(err);alert('A importação não terminou. Os dados antigos continuam guardados. Erro: '+err.message)}
-}
+function normalize(v){
+ const s={c1:'#078b50',c2:'#075c39',c3:'#b9ef35',cbg:'#f5f8f5',ink:'#17231c',csale:'#e8401c',radius:15,cols:2,font:'Arial',logoText:'MOZ PANGAS',logo:'',top:'Atendimento em Maputo • Encomendas simples e seguras',searchText:'🔍 O que procura hoje?',showSearch:true,showChips:true,showFav:true,showRegister:true,buyText:'Adicionar ao carrinho',wa:'',endpoint:'',legal:'',footer:'MOZ PANGAS\nEscolhas práticas, atendimento próximo.\nMaputo, Moçambique',
+ pay:'Não pedimos pagamento antecipado. Paga presencialmente, de preferência por IZI ou BCI. Com M-Pesa, transfere apenas depois de receber o produto.',
+ terms:'Os produtos estão sujeitos a disponibilidade. Pode pedir troca ou devolução até 7 dias após a entrega, com o produto completo, sem danos de uso e com comprovativo. Estas condições não limitam os direitos previstos na lei moçambicana.',
+ priv:'Usamos o seu nome, contacto e endereço apenas para atendimento e encomendas. Não vendemos os seus dados. O cadastro é guardado numa folha Google e o catálogo no Supabase. Pode pedir para consultar, corrigir ou apagar os seus dados pelo WhatsApp.',...v};
+ if(!Array.isArray(s.blocks))s.blocks=[make('banner',{title:v?.title||B.banner[2].title,text:v?.sub||B.banner[2].text,img:v?.banner||''}),make('products',{title:'🔥 Ofertas',filter:'Ofertas',layout:'Deslizar'}),make('promos'),make('products'),make('features')];
+ return s}
+saved=normalize(read('mpSettings',{}));S=clone(saved);
+
+/* ---------- loja ---------- */
+const isOffer=p=>p.sale>0&&p.sale<p.price,cost=p=>isOffer(p)?p.sale:p.price;
+function filtered(f,c){let l=products;if(f==='Ofertas')l=l.filter(isOffer);if(f==='Novidades')l=l.slice(0,12);if(f==='Até 500 MT')l=l.filter(p=>cost(p)<=500);if(f==='Favoritos')l=l.filter(p=>favs.includes(p.id));if(f==='Categoria')l=l.filter(p=>p.category.trim().toLowerCase()===String(c||'').trim().toLowerCase());return l}
+const card=p=>`<article class="card">${isOffer(p)?`<span class="badge">-${Math.round((1-p.sale/p.price)*100)}%</span>`:''}${S.showFav?`<button class="fav" aria-label="Favorito" onclick="fav('${esc(p.id)}')">${favs.includes(p.id)?'♥':'♡'}</button>`:''}<div class="ph" onclick="openProduct('${esc(p.id)}')">${p.images[0]?`<img loading="lazy" src="${esc(p.images[0])}" alt="${esc(p.name)}">`:''}</div><div class="in"><h3>${esc(p.name)}</h3><div class="price">${money(cost(p))} ${isOffer(p)?`<del class="old">${money(p.price)}</del>`:''}</div><button onclick="addCart('${esc(p.id)}',1)">${esc(S.buyText)}</button></div></article>`;
+const shelf=(l,layout)=>`<div class="${layout==='Deslizar'?'strip':'grid'}">${l.map(card).join('')}</div>`;
+const waLink=()=>S.wa?'https://wa.me/'+S.wa.replace(/\D/g,''):'#';
+function blockHTML(b){
+ const h=b.title?`<h2>${esc(b.title)}</h2>`:'',st=`style="${b.bg?`background:${esc(b.bg)};`:''}${b.fg?`color:${esc(b.fg)};`:''}${b.align==='Centro'?'text-align:center':''}"`,box=x=>`<div class="${b.bg?'box':''}" ${st}>${x}</div>`,items=b.items||[];
+ switch(b.type){
+ case'banner':return `<div class="banner" style="color:${esc(b.fg)};${b.img?`background-image:linear-gradient(#0006,#0006),url('${esc(b.img)}')`:''}"><h1>${esc(b.title)}</h1><p>${esc(b.text)}</p>${b.button?`<div>${b.link?`<a class="btn" href="${safe(b.link)}">${esc(b.button)}</a>`:`<button onclick="document.querySelector('.grid')?.scrollIntoView({behavior:'smooth'})">${esc(b.button)}</button>`}</div>`:''}</div>`;
+ case'products':{let l=filtered(b.filter,b.category);if(!l.length)return isAdmin&&!$('editor').hidden?box(h+'<p>(sem produtos neste bloco)</p>'):'';const max=+b.max||(b.layout==='Grelha'?limit:999);return box(h+shelf(l.slice(0,max),b.layout)+(!+b.max&&l.length>max?'<p class="center"><button onclick="limit+=12;render()">Ver mais</button></p>':''))}
+ case'promos':return promos.length?h+`<div class="strip">${promos.map(p=>`<div class="tile" style="min-width:220px">${p.images[0]?`<img src="${esc(p.images[0])}" alt="">`:''}<b>${esc(p.name)}</b>${esc(p.desc)}</div>`).join('')}</div>`:'';
+ case'countdown':return new Date(b.end)>Date.now()?`<div class="box center" ${st}>${h}<h2 data-end="${esc(b.end)}"></h2></div>`:isAdmin&&!$('editor').hidden?box(h+'<p>(escolha uma data futura)</p>'):'';
+ case'text':return box(h+`<div style="white-space:pre-line">${esc(b.text)}</div>`);
+ case'image':return b.img?(b.link?`<a href="${safe(b.link)}"><img class="pic" src="${esc(b.img)}" alt=""></a>`:`<img class="pic" src="${esc(b.img)}" alt="">`):box('<p>📷 Escolha uma imagem</p>');
+ case'gallery':return h+`<div class="tiles">${items.filter(x=>x.img).map(x=>`<div><img class="pic" src="${esc(x.img)}" alt="${esc(x.title)}">${esc(x.title)}</div>`).join('')}</div>`;
+ case'features':return h+`<div class="tiles">${items.map(x=>`<div class="tile"><span style="font-size:28px">${esc(x.icon)}</span><b>${esc(x.title)}</b>${esc(x.text)}</div>`).join('')}</div>`;
+ case'faq':return h+items.map(x=>`<details><summary><b>${esc(x.title)}</b></summary>${esc(x.text)}</details>`).join('');
+ case'video':{const m=String(b.url||'').match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);return m?h+`<iframe src="https://www.youtube.com/embed/${m[1]}" allowfullscreen title="Vídeo"></iframe>`:box(h+'<p>▶️ Cole a ligação do YouTube</p>')}
+ case'button':return `<p class="center"><a class="btn" ${st} href="${b.link?safe(b.link):esc(waLink())}">${esc(b.label)}</a></p>`;
+ case'spacer':return `<div style="height:${+b.size||0}px"></div>`;
+ }return ''}
 function render(){
-  $('products').innerHTML=products.map((p,i)=>`<article class="product"><div class="photos" onclick="openProduct(${i})">${(p.images||[]).map((src,j)=>`<img src="${esc(src)}" class="${j===0?'active':''}" alt="${esc(p.name)}">`).join('')}${(p.images||[]).length>1?'<div class="dots">'+p.images.map((_,j)=>`<i class="${j===0?'on':''}"></i>`).join('')+'</div>':''}</div><div class="pbody">${p.sale>0?'<span class="tag">OFERTA</span>':''}<h3 onclick="openProduct(${i})">${esc(p.name)}</h3><div class="price">${money(p.sale||p.price)} ${p.sale>0?`<span class="old">${money(p.price)}</span>`:''}</div><p class="muted">${esc(p.desc||p.category||'')}</p><button onclick="addCart(${i})">Adicionar ao carrinho</button></div></article>`).join('')||'<p class="muted">Ainda não há produtos. A loja está pronta para receber o teu catálogo.</p>';
-  $('prodcount').textContent=products.length+' produtos';$('promos').innerHTML=promos.map(x=>`<div class="promo"><b>${esc(x.name)}</b><span>${esc(x.desc)}</span></div>`).join('')||'<div class="promo">As próximas oportunidades especiais estarão aqui.</div>';
-  $('promosec').style.display=promos.length?'':'none';$('count').textContent=cart.reduce((s,x)=>s+x.qty,0);renderCart();
-  $('adminproducts').innerHTML=products.map((p,i)=>`<div class="rowline"><span>${esc(p.name)} — ${money(p.price)}</span><span><button class="editbtn" onclick="editProduct(${i})">Editar</button> <button onclick="delProduct(${i})">Remover</button></span></div>`).join('');
-}
-function rotate(){document.querySelectorAll('.photos').forEach(el=>{const imgs=[...el.querySelectorAll('img')];if(imgs.length<2)return;let n=imgs.findIndex(x=>x.classList.contains('active'));if(n<0)n=0;imgs[n].classList.remove('active');imgs[(n+1)%imgs.length].classList.add('active');const dots=[...el.querySelectorAll('.dots i')];if(dots.length){dots[n].classList.remove('on');dots[(n+1)%dots.length].classList.add('on')}})}
-setInterval(rotate,2600);
-function addCart(i){const found=cart.find(x=>x.id===products[i].id);if(found)found.qty++;else cart.push({id:products[i].id,qty:1});persistCart();render();openModal('cart')}
-function renderCart(){
-  $('cartitems').innerHTML=cart.map(x=>{const p=products.find(y=>y.id===x.id);return p?`<div class="rowline"><span>${esc(p.name)}<br><small>${money(p.sale||p.price)} cada</small></span><span><button onclick="qty('${p.id}',-1)">−</button> ${x.qty} <button onclick="qty('${p.id}',1)">+</button></span><b>${money((p.sale||p.price)*x.qty)}</b></div>`:''}).join('')||'<p class="muted">O carrinho está vazio.</p>';
-  const total=cart.reduce((s,x)=>{const p=products.find(y=>y.id===x.id);return s+(p?(p.sale||p.price)*x.qty:0)},0);$('total').textContent=money(total);
-}
-function qty(id,d){const x=cart.find(y=>y.id===id);if(x)x.qty+=d;cart=cart.filter(x=>x.qty>0);persistCart();render()}
-function checkout(){
-  if(!cart.length)return alert('Adiciona produtos ao carrinho.');const wa=(settings.wa||'').replace(/\D/g,'');if(!wa)return alert('O WhatsApp ainda não foi configurado na Gestão da loja.');
-  const lines=cart.map(x=>{const p=products.find(y=>y.id===x.id);return p?`${p.name} x${x.qty} = ${money((p.sale||p.price)*x.qty)}`:''}).filter(Boolean);
-  const total=cart.reduce((s,x)=>{const p=products.find(y=>y.id===x.id);return s+(p?(p.sale||p.price)*x.qty:0)},0);
-  const msg='Olá, MOZ PANGAS! Quero fazer esta encomenda:\n'+lines.join('\n')+'\nTotal indicativo: '+money(total)+'\nNome: [meu nome]\nLocal de entrega/recolha: [indicar]\nConfirmam disponibilidade?';
-  window.open('https://wa.me/'+wa+'?text='+encodeURIComponent(msg),'_blank');
-}
-function applySettings(){
-  document.documentElement.style.setProperty('--green',settings.c1||'#078b50');document.documentElement.style.setProperty('--dark',settings.c2||'#075c39');document.documentElement.style.setProperty('--accent',settings.c3||'#b9ef35');
-  $('topline').textContent=settings.top||'Atendimento em Maputo • Encomendas simples e seguras';$('herotitle').textContent=settings.title||'Boas compras. Boas escolhas.';$('herosub').textContent=settings.sub||'Descubra produtos seleccionados para o seu dia a dia.';
-  $('legaltext').textContent=settings.legal||'Espaço para inserir NUIT, alvará, registo e licenças aplicáveis.';$('footphone').textContent=settings.wa?'WhatsApp: +'+settings.wa:'WhatsApp: configure na gestão da loja';
-  if(settings.banner){$('heroimg').src=settings.banner;$('heroimg').style.display='block';$('hero').classList.add('hasimg')}else{$('heroimg').removeAttribute('src');$('heroimg').style.display='none';$('hero').classList.remove('hasimg')}
-}
-function initAdmin(){
-  ['c1','c2','c3'].forEach((id,i)=>$(id).value=settings[id]||['#078b50','#075c39','#b9ef35'][i]);
-  $('topedit').value=settings.top||'';$('titleedit').value=settings.title||'';$('subedit').value=settings.sub||'';$('waedit').value=settings.wa||'';$('legaledit').value=settings.legal||'';$('endpoint').value=settings.endpoint||'';$('offerend').value=settings.offerEnd||'';render();
-}
-async function saveSettings(){
-  try{
-    const next={...settings,c1:$('c1').value,c2:$('c2').value,c3:$('c3').value,top:$('topedit').value,title:$('titleedit').value,sub:$('subedit').value,wa:$('waedit').value,legal:$('legaledit').value,endpoint:$('endpoint').value,offerEnd:$('offerend').value};
-    if($('bannerfile').files[0])next.banner=await uploadImage($('bannerfile').files[0]);
-    const {error}=await db.from('settings').upsert({key:'store',value:next},{onConflict:'key'});if(error)throw error;
-    settings=next;localStorage.mpSettings=JSON.stringify(settings);applySettings();alert('Apresentação guardada na nuvem.');
-  }catch(err){console.error(err);alert('Não foi possível guardar as definições: '+err.message)}
-}
-function clearProductForm(){['pn','pc','pp','ps','pd'].forEach(id=>$(id).value='');$('pimgs').value='';editingId=null;$('saveproductbtn').textContent='Adicionar produto'}
-async function addProduct(){
-  const name=$('pn').value.trim(),price=Number($('pp').value);if(!name||$('pp').value===''||price<0)return alert('Preenche o nome e um preço válido.');
-  const btn=$('saveproductbtn');btn.disabled=true;btn.textContent='A guardar...';
-  try{
-    const files=[...$('pimgs').files].slice(0,8);let images=[];
-    for(const file of files)images.push(await uploadImage(file));
-    const row={name,price,sale:Number($('ps').value||0),category:$('pc').value.trim(),description:$('pd').value.trim(),active:true};
-    if(editingId){if(files.length)row.images=images;const {error}=await db.from('products').update(row).eq('id',editingId);if(error)throw error}
-    else{row.images=images;const {error}=await db.from('products').insert(row);if(error)throw error}
-    clearProductForm();await loadCloud();alert('Produto guardado na nuvem.');
-  }catch(err){console.error(err);alert('Erro ao guardar produto: '+err.message)}
-  finally{btn.disabled=false;if(!editingId)btn.textContent='Adicionar produto'}
-}
-function editProduct(i){const p=products[i];if(!p)return;editingId=p.id;$('pn').value=p.name;$('pc').value=p.category||'';$('pp').value=p.price;$('ps').value=p.sale||'';$('pd').value=p.desc||'';$('pimgs').value='';$('saveproductbtn').textContent='Guardar alterações';$('pn').scrollIntoView({behavior:'smooth',block:'center'});alert('Edita os campos. Se seleccionares novas fotografias, a galeria será substituída.')}
-async function delProduct(i){const p=products[i];if(!p||!confirm('Remover este produto da loja?'))return;const {error}=await db.from('products').update({active:false}).eq('id',p.id);if(error)return alert('Não foi possível remover: '+error.message);cart=cart.filter(x=>x.id!==p.id);persistCart();await loadCloud()}
-async function addPromo(){const title=$('promon').value.trim();if(!title)return alert('Escreve o título da promoção.');const {error}=await db.from('Promos').insert({title,description:$('promod').value.trim(),active:true});if(error)return alert('Não foi possível guardar a promoção: '+error.message);$('promon').value='';$('promod').value='';await loadCloud();alert('Promoção publicada na nuvem.')}
-
-/* Login Supabase Auth: não usa nem guarda o PIN antigo. */
-function prepareLogin(){
-  $('login').innerHTML='<label>E-mail de administrador</label><input id="adminemail" type="email" autocomplete="username" placeholder="E-mail da conta Supabase"><label style="margin-top:9px">Palavra-passe</label><input id="adminpassword" type="password" autocomplete="current-password" placeholder="Palavra-passe Supabase"><button id="loginbtn" onclick="login()" style="margin-top:10px">Entrar na gestão</button><p class="muted">Usa a conta de administrador criada no Supabase. Não partilhes a palavra-passe.</p>';
-}
-async function login(){
-  const email=$('adminemail').value.trim(),password=$('adminpassword').value;if(!email||!password)return alert('Preenche o e-mail e a palavra-passe.');
-  const btn=$('loginbtn');btn.disabled=true;btn.textContent='A verificar...';
-  try{
-    const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;
-    if(!data.user||data.user.id!==ADMIN_UID){await db.auth.signOut();throw new Error('Esta conta não tem autorização de administrador.')}
-    $('login').style.display='none';$('adminbody').classList.add('show');initAdmin();await loadCloud();await offerLegacyImport();
-  }catch(err){alert('Não foi possível entrar: '+err.message)}
-  finally{btn.disabled=false;btn.textContent='Entrar na gestão'}
-}
-async function logout(){await db.auth.signOut();$('adminbody').classList.remove('show');$('login').style.display='block';prepareLogin();closeModal('admin')}
-async function restoreAdminSession(){
-  const {data}=await db.auth.getSession();
-  if(data.session&&data.session.user.id===ADMIN_UID){$('login').style.display='none';$('adminbody').classList.add('show');initAdmin();try{await loadCloud()}catch(err){console.error(err);alert('Erro ao sincronizar a loja: '+err.message)}}
-  else if(data.session)await db.auth.signOut();
-}
-$('regform').addEventListener('submit',async e=>{
-  e.preventDefault();const data=Object.fromEntries(new FormData(e.target).entries());data.consent=e.target.consent.checked;const url=settings.endpoint;
-  if(!url){alert('O cadastro ainda não está ligado à folha online. Configura o endereço Apps Script na Gestão.');return}
-  try{await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});alert('Pedido de cadastro enviado.');e.target.reset();closeModal('register')}
-  catch(err){alert('Não foi possível enviar. Verifica a ligação e o endereço Apps Script.')}
-});
-function openProduct(i){
-  activeProduct=products[i];if(!activeProduct)return;detailQuantity=1;$('detailname').textContent=activeProduct.name;
-  $('detaildesc').textContent=activeProduct.desc||activeProduct.category||'Consulte os detalhes deste produto com a nossa equipa.';$('detailqty').textContent='1';
-  $('detailprice').innerHTML=activeProduct.sale>0?`${money(activeProduct.sale)} <del>${money(activeProduct.price)}</del>`:money(activeProduct.price);
-  const imgs=activeProduct.images||[];$('detailmain').src=imgs[0]||'';$('detailmain').style.display=imgs.length?'block':'none';
-  $('detailthumbs').innerHTML=imgs.map((src,j)=>`<img src="${esc(src)}" class="${j===0?'selected':''}" onclick="selectDetailImage(${j})" alt="Imagem ${j+1}">`).join('');openModal('productdetail');
-}
-function selectDetailImage(j){const imgs=activeProduct?.images||[];if(!imgs[j])return;$('detailmain').src=imgs[j];[...$('detailthumbs').children].forEach((el,k)=>el.classList.toggle('selected',k===j))}
-function detailQty(d){detailQuantity=Math.max(1,Math.min(99,detailQuantity+d));$('detailqty').textContent=detailQuantity}
-function detailAddToCart(){if(!activeProduct)return;const x=cart.find(y=>y.id===activeProduct.id);if(x)x.qty+=detailQuantity;else cart.push({id:activeProduct.id,qty:detailQuantity});persistCart();render();closeModal('productdetail');openModal('cart')}
-function detailBuyNow(){if(!activeProduct)return;const x=cart.find(y=>y.id===activeProduct.id);if(x)x.qty+=detailQuantity;else cart.push({id:activeProduct.id,qty:detailQuantity});persistCart();render();closeModal('productdetail');checkout()}
-
-$('year').textContent=new Date().getFullYear();prepareLogin();applySettings();render();
-loadCloud().catch(err=>{console.error(err);$('products').innerHTML='<p class="muted">Não foi possível carregar o catálogo online. Verifica a ligação à internet e as permissões de leitura.</p>'});
-restoreAdminSession();
-if(location.hash==='#gestao')openModal('admin');
-</script>
-
-<script>
-let cat='Todos',limit=12,favs=JSON.parse(localStorage.mpFavs||'[]');
-const isOffer=p=>p.sale>0&&p.sale<p.price;
-function card(p,i){let im=p.images||[];return `<article class="product">${isOffer(p)?`<span class="badge">-${Math.round((1-p.sale/p.price)*100)}%</span>`:''}<button class="fav" aria-label="Favorito" onclick="fav('${p.id}')">${favs.includes(p.id)?'♥':'♡'}</button><div class="photos" onclick="openProduct(${i})">${im.map((x,j)=>`<img src="${x}" class="${j?'':'active'}">`).join('')}</div><div class="pbody"><h3 onclick="openProduct(${i})">${esc(p.name)}</h3><div class="price">${money(p.sale||p.price)} ${p.sale?`<span class="old">${money(p.price)}</span>`:''}</div><p class="muted">${esc(p.desc||'')}</p><button onclick="addCart(${i})">Adicionar ao carrinho</button></div></article>`}
-const oldRender=render;
-render=function(){oldRender();
-let cats=['Todos','Novidades','Ofertas','Até 500 MT','♥ Favoritos',...new Set(products.map(p=>(p.category||'').trim()).filter(Boolean))];
-if(!cats.includes(cat))cat='Todos';
-$('chips').innerHTML=cats.map((c,k)=>`<button class="${c===cat?'on':''}" data-k="${k}">${esc(c)}</button>`).join('');
-[...$('chips').children].forEach((b,k)=>b.onclick=()=>{cat=cats[k];limit=12;render()});
-let q=$('search').value.trim().toLowerCase();
-let list=products.map((p,i)=>[p,i]).filter(([p])=>(p.name+' '+(p.category||'')+' '+(p.desc||'')).toLowerCase().includes(q)&&(cat==='Todos'||cat==='Novidades'||(cat==='Ofertas'?isOffer(p):cat==='Até 500 MT'?(p.sale||p.price)<=500:cat==='♥ Favoritos'?favs.includes(p.id):(p.category||'').trim()===cat)));
-$('products').innerHTML=list.slice(0,limit).map(([p,i])=>card(p,i)).join('')||'<p class="muted">Nenhum produto encontrado.</p>';
-$('prodcount').textContent=list.length+' produtos';
-let off=products.map((p,i)=>[p,i]).filter(([p])=>isOffer(p));
-let ended=settings.offerEnd&&new Date(settings.offerEnd)<=new Date();
-$('offers').hidden=!off.length||!!ended||cat!=='Todos'||!!q;
-$('offerstrip').innerHTML=off.map(([p,i])=>card(p,i)).join('');tick()}
-function fav(id){favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];localStorage.mpFavs=JSON.stringify(favs);render()}
-function tick(){let t=settings.offerEnd?new Date(settings.offerEnd)-Date.now():0;if(t<=0){$('timer').textContent='';return}let s=Math.floor(t/1000);$('timer').textContent=`Termina em ${Math.floor(s/86400)}d ${Math.floor(s%86400/3600)}h ${Math.floor(s%3600/60)}m ${s%60}s`}
+ const r=document.documentElement.style;Object.entries({green:S.c1,dark:S.c2,accent:S.c3,bg:S.cbg,ink:S.ink,sale:S.csale,r:S.radius+'px',cols:S.cols,font:S.font+',sans-serif'}).forEach(([k,v])=>r.setProperty('--'+k,v));
+ $('topline').textContent=S.top;$('topline').hidden=!S.top;$('logo').innerHTML=S.logo?`<img src="${esc(S.logo)}" alt="${esc(S.logoText)}">`:esc(S.logoText);
+ $('search').hidden=!S.showSearch;$('search').placeholder=S.searchText;$('regbtn').hidden=!S.showRegister||!S.endpoint;
+ const cats=['Todos',...new Set(products.map(p=>p.category.trim()).filter(Boolean)),'Ofertas','Favoritos'];if(!cats.includes(cat))cat='Todos';
+ $('chips').hidden=!S.showChips;$('chips').innerHTML=cats.map(c=>`<button class="${c===cat?'':'o'}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+ const q=$('search').value.trim().toLowerCase();
+ if(q||cat!=='Todos'){let l=['Todos','Ofertas','Favoritos'].includes(cat)?filtered(cat):filtered('Categoria',cat);l=l.filter(p=>(p.name+' '+p.category+' '+p.desc).toLowerCase().includes(q));$('blocks').innerHTML=`<div class="blk"><h2>${l.length} produtos</h2>${shelf(l,'Grelha')}</div>`}
+ else $('blocks').innerHTML=S.blocks.map(b=>{if(b.hidden)return '';const x=blockHTML(b);return x?`<section class="blk" data-id="${esc(b.id)}">${x}</section>`:''}).join('');
+ $('foot').innerHTML=`${esc(S.footer)}${S.wa?'\nWhatsApp: +'+esc(S.wa):''}${S.legal?'\n'+esc(S.legal):''}<a href="#" onclick="info('pay','Pagamento e entrega');return false">Pagamento e entrega</a><a href="#" onclick="info('terms','Termos, trocas e devoluções');return false">Termos, trocas e devoluções</a><a href="#" onclick="info('priv','Privacidade e dados');return false">Privacidade e dados</a>© ${new Date().getFullYear()} ${esc(S.logoText)}`;
+ $('count').textContent=cart.reduce((s,x)=>s+x.qty,0);tick()}
+function tick(){document.querySelectorAll('[data-end]').forEach(e=>{const s=Math.max(0,Math.floor((new Date(e.dataset.end)-Date.now())/1000));e.textContent=`${Math.floor(s/86400)}d ${Math.floor(s%86400/3600)}h ${Math.floor(s%3600/60)}m ${s%60}s`})}
 setInterval(tick,1000);
-$('search').addEventListener('input',()=>{limit=12;render()});
-new IntersectionObserver(e=>{if(e[0].isIntersecting&&limit<products.length){limit+=12;render()}}).observe($('more'));
-let slide=0;setInterval(()=>{if(!promos.length)return;slide=(slide+1)%(promos.length+1);let p=promos[slide-1];$('herotitle').textContent=p?p.name:settings.title||'Boas compras. Boas escolhas.';$('herosub').textContent=p?p.desc:settings.sub||'Descubra produtos seleccionados para o seu dia a dia.'},4500);
-const sendImage=uploadImage;
-uploadImage=async file=>{try{const b=await createImageBitmap(file),k=Math.min(1,1200/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);const out=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));file=new File([out],'foto.jpg',{type:'image/jpeg'})}catch(e){}return sendImage(file)};
+$('chips').onclick=e=>{const c=e.target.dataset.c;if(c){cat=c;render()}};$('search').oninput=render;
+$('blocks').addEventListener('click',e=>{if($('editor').hidden)return;const b=e.target.closest('[data-id]');if(!b)return;e.preventDefault();e.stopPropagation();sel=b.dataset.id;tab='blocks';panel()},true);
+function fav(id){favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];localStorage.mpFavs=JSON.stringify(favs);render()}
+
+/* ---------- janelas, produto, carrinho, cadastro ---------- */
+function show(t,h){$('modal').querySelector('b').textContent=t;$('mbody').innerHTML=h;$('modal').classList.add('show')}
+function closeModal(){$('modal').classList.remove('show')}
+function info(k,t){show(t,`<p style="white-space:pre-line">${esc(S[k])}</p>`)}
+function openProduct(id){const p=products.find(x=>x.id===id);if(!p)return;show(p.name,`<img class="pic" id="big" src="${esc(p.images[0]||'')}" alt="" ${p.images[0]?'':'hidden'}><div class="strip">${p.images.map(s=>`<img src="${esc(s)}" alt="" width="55" height="55" onclick="$('big').src=this.src">`).join('')}</div><div class="price">${money(cost(p))}</div><p style="white-space:pre-line">${esc(p.desc)}</p><label>Quantidade</label><input id="dq" type="number" min="1" max="99" value="1"><p><button onclick="addCart('${esc(p.id)}',+$('dq').value)">${esc(S.buyText)}</button></p>`)}
+function addCart(id,n){n=Math.max(1,Math.min(99,Math.floor(n)||1));const x=cart.find(y=>y.id===id);if(x)x.qty+=n;else cart.push({id,qty:n});saveCart();openModal('cart')}
+function saveCart(){localStorage.mpCart=JSON.stringify(cart);render()}
+function qty(id,d){const x=cart.find(y=>y.id===id);if(x)x.qty+=d;cart=cart.filter(y=>y.qty>0);saveCart();openModal('cart')}
+const lines=()=>cart.map(x=>({...x,p:products.find(p=>p.id===x.id)})).filter(x=>x.p);
+function openModal(id){
+ if(id==='cart'){const l=lines();return show('O meu carrinho',(l.map(x=>`<div class="line"><span>${esc(x.p.name)}<br><small>${money(cost(x.p))}</small></span><span><button class="mini" onclick="qty('${esc(x.id)}',-1)">−</button> ${x.qty} <button class="mini" onclick="qty('${esc(x.id)}',1)">+</button></span></div>`).join('')||'<p>Carrinho vazio.</p>')+`<h3>Total: ${money(l.reduce((s,x)=>s+cost(x.p)*x.qty,0))}</h3><p>${esc(S.pay)}</p><button onclick="checkout()">Finalizar pelo WhatsApp</button>`)}
+ show('Cadastro de cliente',`<form id="regform">${[['firstName','Primeiro nome *'],['lastName','Último nome *'],['phone','Telefone *'],['email','E-mail'],['province','Província'],['district','Distrito'],['neighborhood','Bairro'],['address','Endereço']].map(([n,t])=>`<label>${t}</label><input name="${n}" ${t.includes('*')?'required':''}>`).join('')}<label><input type="checkbox" name="consent" required> Aceito o uso dos meus dados para atendimento e encomendas.</label><button>Enviar cadastro</button></form>`);
+ $('regform').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.consent=true;try{await fetch(S.endpoint,{method:'POST',mode:'no-cors',body:JSON.stringify(d)});alert('Pedido de cadastro enviado.');closeModal()}catch(err){alert('Não foi possível enviar.')}}}
+function checkout(){const l=lines();if(!l.length)return alert('Adicione produtos.');if(!S.wa)return alert('O WhatsApp ainda não foi configurado.');const msg='Olá! Quero encomendar:\n'+l.map(x=>`${x.p.name} x${x.qty} = ${money(cost(x.p)*x.qty)}`).join('\n')+'\nTotal indicativo: '+money(l.reduce((s,x)=>s+cost(x.p)*x.qty,0))+'\nNome:\nLocal de entrega:';window.open(waLink()+'?text='+encodeURIComponent(msg),'_blank')}
+
+/* ---------- dados ---------- */
+const fromP=p=>({id:String(p.id),name:p.name||'',price:+p.price||0,sale:+p.sale||0,category:p.category||'',desc:p.description||'',images:Array.isArray(p.images)?p.images:[]});
+const fromM=p=>({id:String(p.id),name:p.title||'',desc:p.description||'',images:Array.isArray(p.images)&&p.images.length?p.images:(p.image?[p.image]:[])});
+async function loadCloud(){
+ const [a,b,c]=await Promise.all([db.from('products').select('*').eq('active',true).order('created_at',{ascending:false}),db.from('Promos').select('*').eq('active',true).order('created_at',{ascending:false}),db.from('settings').select('value').eq('key','store').maybeSingle()]);
+ for(const x of[a,b,c])if(x.error)throw x.error;
+ products=(a.data||[]).map(fromP);promos=(b.data||[]).map(fromM);
+ if(c.data?.value){saved=normalize(c.data.value);localStorage.mpSettings=JSON.stringify(saved);if(!dirty)S=clone(saved)}
+ render()}
+async function uploadImage(file){
+ try{const b=await createImageBitmap(file),k=Math.min(1,1400/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;const x=c.getContext('2d');const png=file.type==='image/png';if(!png){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}x.drawImage(b,0,0,c.width,c.height);const type=png?'image/png':'image/jpeg';file=new File([await new Promise(r=>c.toBlob(r,type,.82))],'f.'+(png?'png':'jpg'),{type})}catch(e){}
+ const path=Date.now()+'-'+uid()+'.'+(file.type.split('/')[1]||'jpg');const{error}=await db.storage.from('product-images').upload(path,file,{contentType:file.type});if(error)throw error;return db.storage.from('product-images').getPublicUrl(path).data.publicUrl}
+/* update/insert com confirmação: as regras do Supabase podem bloquear sem dar erro */
+async function write(query){const{data,error}=await query.select();if(error)throw error;if(!data?.length)throw new Error('O Supabase não permitiu gravar. Verifique as regras (RLS).')}
+
+/* ---------- gestão ---------- */
+function openAdmin(){
+ if(isAdmin){$('editor').hidden=false;document.body.classList.add('editing');$('float').hidden=true;panel();render();return}
+ show('Entrar na gestão','<label>E-mail</label><input id="em" type="email" autocomplete="username"><label>Palavra-passe</label><input id="pw" type="password" autocomplete="current-password"><p><button onclick="login()">Entrar</button></p>')}
+async function login(){try{const{data,error}=await db.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error)throw error;if(data.user?.id!==ADMIN_UID){await db.auth.signOut();throw new Error('Conta sem autorização.')}isAdmin=true;closeModal();await loadCloud();openAdmin()}catch(e){alert('Não foi possível entrar: '+e.message)}}
+async function logout(){await db.auth.signOut();isAdmin=false;closeEditor()}
+function closeEditor(){if(dirty&&!confirm('Há alterações não publicadas. Sair e descartá-las?'))return;S=clone(saved);dirty=false;history=[];$('editor').hidden=true;$('float').hidden=false;document.body.classList.remove('editing');render()}
+function change(fn,redraw=true){history.push(clone(S));if(history.length>50)history.shift();fn();dirty=true;render();if(redraw)panel()}
+function undo(){if(!history.length)return;S=history.pop();dirty=true;render();panel()}
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+async function publish(){const btn=$('pubbtn');btn.disabled=true;try{const next={...clone(S),backup:{...saved,backup:undefined}};await write(db.from('settings').upsert({key:'store',value:next},{onConflict:'key'}));saved=clone(next);S=clone(next);dirty=false;localStorage.mpSettings=JSON.stringify(saved);alert('Publicado! Todos já vêem a nova versão.')}catch(e){alert('Erro ao publicar: '+e.message)}btn.disabled=false}
+
+/* campos do editor: cria o controlo e liga-o ao objecto */
+function field(host,obj,[key,label,type,opt]){
+ const add=(tag,p={})=>{const e=Object.assign(document.createElement(tag),p);host.append(e);return e};
+ if(type==='check'){const l=add('label'),i=Object.assign(document.createElement('input'),{type:'checkbox',checked:!!obj()[key]});l.append(i,' '+label);i.onchange=()=>change(()=>obj()[key]=i.checked,false);return}
+ add('label',{textContent:label});
+ if(type==='list'){(obj()[key]||[]).forEach((it,n)=>{const d=add('div',{className:'item'});opt.forEach(f=>field(d,()=>obj()[key][n],f));const x=Object.assign(document.createElement('button'),{className:'danger mini',textContent:'Remover'});x.onclick=()=>change(()=>obj()[key].splice(n,1));d.append(x)});const a=add('button',{className:'o mini',textContent:'+ Adicionar'});a.onclick=()=>change(()=>(obj()[key]||=[]).push({}));return}
+ if(type==='image'){if(obj()[key])add('img',{src:obj()[key],width:90});const i=add('input',{type:'file',accept:'image/*'});i.onchange=async()=>{if(!i.files[0])return;i.disabled=true;try{const url=await uploadImage(i.files[0]);change(()=>obj()[key]=url)}catch(e){alert(e.message);i.disabled=false}};if(obj()[key]){const x=add('button',{className:'o mini',textContent:'Tirar imagem'});x.onclick=()=>change(()=>obj()[key]='')}return}
+ let i;if(type==='area')i=add('textarea',{rows:3});else if(type==='select'){i=add('select');opt.forEach(o=>i.add(new Option(o,o)))}else{i=add('input');i.type=type;if(type==='range'){i.min=opt[0];i.max=opt[1]}}
+ i.value=obj()[key]??(type==='color'?'#ffffff':'');
+ let first=true;i.oninput=()=>{if(first){history.push(clone(S));first=false}obj()[key]=['range','number'].includes(type)?+i.value:i.value;dirty=true;render()};
+ if(type==='color'){const x=add('button',{className:'o mini',textContent:'Cor automática'});x.onclick=()=>change(()=>delete obj()[key])}}
+const TABS={add:'➕ Adicionar',blocks:'🧩 Blocos',design:'🎨 Visual',texts:'⚙ Loja',prods:'🛍️ Produtos',promos:'📣 Promoções',more:'💾 Mais'};
+function panel(){
+ $('tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button class="mini ${k===tab?'':'o'}" data-t="${k}">${v}</button>`).join('');
+ const h=$('ebody'),top=h.scrollTop;h.innerHTML='';
+ const el=(tag,p={},to=h)=>{const e=Object.assign(document.createElement(tag),p);to.append(e);return e};
+ const btn=(t,fn,c='o mini',to=h)=>el('button',{textContent:t,className:c,onclick:fn},to);
+ if(tab==='add'){el('p',{textContent:'Toque numa peça para a montar na página.'});const g=el('div',{className:'palette'});Object.entries(B).forEach(([k,v])=>btn(v[0],()=>{const b=make(k);sel=b.id;tab='blocks';change(()=>S.blocks.push(b));document.querySelector(`[data-id="${b.id}"]`)?.scrollIntoView()},'',g))}
+ if(tab==='blocks')S.blocks.forEach((b,n)=>{const d=el('div',{className:'item'+(b.id===sel?' sel':'')});const get=()=>S.blocks.find(x=>x.id===b.id);
+  btn(`${B[b.type]?.[0]||b.type} ${b.title||b.label||''}${b.hidden?' (oculto)':''}`,()=>{sel=sel===b.id?null:b.id;panel();document.querySelector(`#blocks [data-id="${b.id}"]`)?.scrollIntoView({behavior:'smooth'})},'o',d);el('br',{},d);
+  const move=k=>{if(!S.blocks[n+k])return;change(()=>{const a=S.blocks;[a[n],a[n+k]]=[a[n+k],a[n]]})};
+  btn('↑',()=>move(-1),'o mini',d);btn('↓',()=>move(1),'o mini',d);btn('⧉ Copiar',()=>change(()=>S.blocks.splice(n+1,0,{...clone(get()),id:uid()})),'o mini',d);btn(b.hidden?'Mostrar':'Ocultar',()=>change(()=>get().hidden=!get().hidden),'o mini',d);btn('🗑',()=>{if(confirm('Apagar este bloco?'))change(()=>S.blocks.splice(n,1))},'danger mini',d);
+  if(b.id===sel&&B[b.type])B[b.type][1].forEach(f=>field(d,get,f))});
+ const S_=()=>S;
+ if(tab==='design'){el('p',{textContent:'Temas prontos:'});Object.entries(THEMES).forEach(([k,v])=>btn(k,()=>change(()=>[S.c1,S.c2,S.c3,S.cbg,S.ink]=v)));
+  [['c1','Cor principal','color'],['c2','Cor escura','color'],['c3','Cor de destaque','color'],['cbg','Fundo','color'],['ink','Texto','color'],['csale','Preços e selos','color'],['radius','Cantos arredondados','range',[0,30]],['cols','Colunas no telemóvel','range',[1,3]],['font','Letra','select',['Arial','Verdana','Georgia','Trebuchet MS','Courier New']],['logoText','Nome da loja','text'],['logo','Logótipo','image']].forEach(f=>field(h,S_,f))}
+ if(tab==='texts')[['top','Faixa do topo','text'],['showSearch','Mostrar pesquisa','check'],['searchText','Texto da pesquisa','text'],['showChips','Mostrar categorias','check'],['showFav','Mostrar favoritos','check'],['buyText','Texto do botão de compra','text'],['showRegister','Mostrar cadastro (precisa da ligação)','check'],['wa','WhatsApp (258...)','text'],['endpoint','Ligação Google Apps Script','text'],['footer','Rodapé','area'],['legal','NUIT / licenças (só dados verdadeiros)','area'],['pay','Pagamento e entrega','area'],['terms','Termos e devoluções','area'],['priv','Privacidade','area']].forEach(f=>field(h,S_,f));
+ if(tab==='prods'){btn('+ Novo produto',()=>productForm(),'');products.forEach(p=>{const d=el('div',{className:'line'});el('span',{textContent:p.name+' — '+money(cost(p))},d);const s=el('span',{},d);btn('Editar',()=>productForm(p),'o mini',s);btn('🗑',()=>remove('products',p.id),'danger mini',s)});btn('♻ Ver removidos',removed)}
+ if(tab==='promos'){btn('+ Nova promoção',()=>promoForm(),'');promos.forEach(p=>{const d=el('div',{className:'line'});el('span',{textContent:p.name},d);const s=el('span',{},d);btn('Editar',()=>promoForm(p),'o mini',s);btn('🗑',()=>remove('Promos',p.id),'danger mini',s)})}
+ if(tab==='more'){el('p',{textContent:'Produtos e promoções gravam logo. O visual só muda para os clientes quando tocar em Publicar.'});
+  btn('⬇ Guardar cópia do visual',()=>{const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})),download:'visual-loja.json'});a.click();a.remove()});
+  btn('↺ Voltar à versão publicada antes',()=>saved.backup?change(()=>S=normalize(clone(saved.backup))):alert('Ainda não há versão anterior.'));
+  el('label',{textContent:'Repor uma cópia guardada'});const i=el('input',{type:'file',accept:'.json'});i.onchange=async()=>{try{const v=JSON.parse(await i.files[0].text());if(!Array.isArray(v.blocks))throw 0;change(()=>S=normalize(v))}catch(e){alert('Ficheiro inválido.')}};
+  el('p',{},h);btn('Terminar sessão',logout,'danger')}
+ h.scrollTop=top}
+$('tabs').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;panel();$('ebody').scrollTop=0}};
+function productForm(p){show(p?'Editar produto':'Novo produto',`<label>Nome *</label><input id="pn" value="${esc(p?.name)}"><label>Categoria</label><input id="pc" value="${esc(p?.category)}"><label>Preço (MT) *</label><input id="pp" type="number" min="0" step="0.01" value="${p?.price??''}"><label>Preço promocional</label><input id="ps" type="number" min="0" step="0.01" value="${p?.sale||''}"><label>Descrição</label><textarea id="pd" rows="4">${esc(p?.desc)}</textarea><label>Fotos (até 8${p?'; substituem as actuais':''})</label><input id="pi" type="file" accept="image/*" multiple><p><button id="psave">Guardar</button></p>`);
+ $('psave').onclick=()=>saveItem('products',p,async()=>{const name=$('pn').value.trim(),price=+$('pp').value,sale=+$('ps').value||0;if(!name||$('pp').value===''||price<0)throw new Error('Preencha nome e preço.');if(sale<0||(sale&&sale>=price))throw new Error('O preço promocional deve ser menor que o preço.');const row={name,price,sale,category:$('pc').value.trim(),description:$('pd').value.trim()};const f=[...$('pi').files].slice(0,8);if(f.length||!p){row.images=[];for(const x of f)row.images.push(await uploadImage(x))}return row})}
+function promoForm(p){show(p?'Editar promoção':'Nova promoção',`<label>Título *</label><input id="mn" value="${esc(p?.name)}"><label>Descrição</label><textarea id="md">${esc(p?.desc)}</textarea><label>Imagem</label><input id="mi" type="file" accept="image/*"><p><button id="psave">Guardar</button></p>`);
+ $('psave').onclick=()=>saveItem('Promos',p,async()=>{const title=$('mn').value.trim();if(!title)throw new Error('Escreva o título.');const row={title,description:$('md').value.trim()};if($('mi').files[0]){const u=await uploadImage($('mi').files[0]);row.images=[u];row.image=u}return row})}
+async function saveItem(table,p,build){const b=$('psave');b.disabled=true;try{const row={...await build(),active:true};await write(p?db.from(table).update(row).eq('id',p.id):db.from(table).insert(row));closeModal();await loadCloud();panel()}catch(e){alert(e.message);b.disabled=false}}
+async function remove(table,id){if(!confirm('Remover da loja?'))return;try{await write(db.from(table).update({active:false}).eq('id',id));await loadCloud();panel()}catch(e){alert(e.message)}}
+async function removed(){const{data,error}=await db.from('products').select('*').eq('active',false);if(error)return alert(error.message);show('Produtos removidos',(data||[]).map(p=>`<div class="line"><span>${esc(p.name)}</span><button class="mini" data-r="${esc(p.id)}">Recuperar</button></div>`).join('')||'<p>Nenhum.</p>');$('mbody').onclick=async e=>{const id=e.target.dataset.r;if(!id)return;try{await write(db.from('products').update({active:true}).eq('id',id));closeModal();await loadCloud();panel()}catch(err){alert(err.message)}}}
+
 render();
-</script></body>
-</html>
+loadCloud().catch(e=>{console.error(e);alert('Não foi possível carregar a loja online. Verifique a ligação.')});
+db.auth.getSession().then(({data})=>{isAdmin=data.session?.user.id===ADMIN_UID;if(location.hash==='#gestao')openAdmin()});
+</script></body></html>
