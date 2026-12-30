@@ -1,5 +1,22 @@
 <!doctype html>
 <html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MOZ PANGAS | Loja online</title>
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;
+s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
+(window, document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '853120274410639');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=853120274410639&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--green:#078b50;--dark:#075c39;--accent:#b9ef35;--bg:#f5f8f5;--ink:#17231c;--sale:#e8401c;--r:15px;--font:Arial,sans-serif;--cols:2}
@@ -61,6 +78,7 @@ const SUPABASE_URL='https://olrkltugxmjmlbnaixmd.supabase.co';
 const SUPABASE_KEY='sb_publishable_GGj4XUY6n9TJw2zVlSoMzg_zhqFb9aN';
 const ADMIN_EMAIL='belchiordreamleague0000@gmail.com';
 const $=id=>document.getElementById(id),db=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+const track=(event,params={})=>{try{if(typeof window.fbq==='function')window.fbq('track',event,params)}catch(e){console.warn('Meta Pixel:',e)}};
 if(!db)showError('A ligação à base de dados não carregou. Verifique a internet e abra o site pelo endereço publicado, não pela pré-visualização do ficheiro.');
 const read=(k,d)=>{try{return JSON.parse(localStorage[k])??d}catch(e){return d}};
 const store=(k,v)=>{try{localStorage[k]=v}catch(e){}};
@@ -165,16 +183,16 @@ function fav(id){favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];stor
 function show(t,h){$('modal').querySelector('b').textContent=t;$('mbody').innerHTML=h;$('modal').classList.add('show')}
 function closeModal(){$('modal').classList.remove('show')}
 function info(k,t){show(t,`<p style="white-space:pre-line">${esc(S[k])}</p>`)}
-function openProduct(id){const p=products.find(x=>x.id===id);if(!p)return;show(p.name,`<img class="pic" id="big" src="${esc(p.images[0]||'')}" alt="" ${p.images[0]?'':'hidden'}><div class="strip">${p.images.map(s=>`<img src="${esc(s)}" alt="" width="55" height="55" onclick="$('big').src=this.src">`).join('')}</div><div class="price">${money(cost(p))}</div><p style="white-space:pre-line">${esc(p.desc)}</p><label>Quantidade</label><input id="dq" type="number" min="1" max="99" value="1"><p><button onclick="addCart('${esc(p.id)}',+$('dq').value)">${esc(S.buyText)}</button></p>`)}
-function addCart(id,n){n=Math.max(1,Math.min(99,Math.floor(n)||1));const x=cart.find(y=>y.id===id);if(x)x.qty+=n;else cart.push({id,qty:n});saveCart();openModal('cart')}
+function openProduct(id){const p=products.find(x=>x.id===id);if(!p)return;track('ViewContent',{content_ids:[String(p.id)],content_name:p.name,content_type:'product',value:cost(p),currency:'MZN'});show(p.name,`<img class="pic" id="big" src="${esc(p.images[0]||'')}" alt="" ${p.images[0]?'':'hidden'}><div class="strip">${p.images.map(s=>`<img src="${esc(s)}" alt="" width="55" height="55" onclick="$('big').src=this.src">`).join('')}</div><div class="price">${money(cost(p))}</div><p style="white-space:pre-line">${esc(p.desc)}</p><label>Quantidade</label><input id="dq" type="number" min="1" max="99" value="1"><p><button onclick="addCart('${esc(p.id)}',+$('dq').value)">${esc(S.buyText)}</button></p>`)}
+function addCart(id,n){n=Math.max(1,Math.min(99,Math.floor(n)||1));const p=products.find(y=>y.id===id);const x=cart.find(y=>y.id===id);if(x)x.qty+=n;else cart.push({id,qty:n});if(p)track('AddToCart',{content_ids:[String(p.id)],content_name:p.name,content_type:'product',value:cost(p)*n,currency:'MZN'});saveCart();openModal('cart')}
 function saveCart(){store('mpCart',JSON.stringify(cart));render()}
 function qty(id,d){const x=cart.find(y=>y.id===id);if(x)x.qty+=d;cart=cart.filter(y=>y.qty>0);saveCart();openModal('cart')}
 const lines=()=>cart.map(x=>({...x,p:products.find(p=>p.id===x.id)})).filter(x=>x.p);
 function openModal(id){
  if(id==='cart'){const l=lines();return show('O meu carrinho',(l.map(x=>`<div class="line"><span>${esc(x.p.name)}<br><small>${money(cost(x.p))}</small></span><span><button class="mini" onclick="qty('${esc(x.id)}',-1)">−</button> ${x.qty} <button class="mini" onclick="qty('${esc(x.id)}',1)">+</button></span></div>`).join('')||'<p>Carrinho vazio.</p>')+`<h3>Total: ${money(l.reduce((s,x)=>s+cost(x.p)*x.qty,0))}</h3><p>${esc(S.pay)}</p><button onclick="checkout()">Finalizar pelo WhatsApp</button>`)}
  show('Cadastro de cliente',`<form id="regform">${[['firstName','Primeiro nome *'],['lastName','Último nome *'],['phone','Telefone *'],['email','E-mail'],['province','Província'],['district','Distrito'],['neighborhood','Bairro'],['address','Endereço']].map(([n,t])=>`<label>${t}</label><input name="${n}" ${t.includes('*')?'required':''}>`).join('')}<label><input type="checkbox" name="consent" required> Aceito o uso dos meus dados para atendimento e encomendas.</label><button>Enviar cadastro</button></form>`);
- $('regform').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.consent=true;try{await fetch(S.endpoint,{method:'POST',mode:'no-cors',body:JSON.stringify(d)});alert('Pedido de cadastro enviado.');closeModal()}catch(err){alert('Não foi possível enviar.')}}}
-function checkout(){const l=lines();if(!l.length)return alert('Adicione produtos.');if(!S.wa)return alert('O WhatsApp ainda não foi configurado.');const msg='Olá! Quero encomendar:\n'+l.map(x=>`${x.p.name} x${x.qty} = ${money(cost(x.p)*x.qty)}`).join('\n')+'\nTotal indicativo: '+money(l.reduce((s,x)=>s+cost(x.p)*x.qty,0))+'\nNome:\nLocal de entrega:';window.open(waLink()+'?text='+encodeURIComponent(msg),'_blank')}
+ $('regform').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.consent=true;try{await fetch(S.endpoint,{method:'POST',mode:'no-cors',body:JSON.stringify(d)});track('Lead',{content_name:'Cadastro de cliente'});alert('Pedido de cadastro enviado.');closeModal()}catch(err){alert('Não foi possível enviar.')}}}
+function checkout(){const l=lines();if(!l.length)return alert('Adicione produtos.');if(!S.wa)return alert('O WhatsApp ainda não foi configurado.');const total=l.reduce((s,x)=>s+cost(x.p)*x.qty,0);track('InitiateCheckout',{content_ids:l.map(x=>String(x.id)),contents:l.map(x=>({id:String(x.id),quantity:x.qty})),value:total,currency:'MZN'});track('Contact',{content_name:'Finalização pelo WhatsApp'});const msg='Olá! Quero encomendar:\n'+l.map(x=>`${x.p.name} x${x.qty} = ${money(cost(x.p)*x.qty)}`).join('\n')+'\nTotal indicativo: '+money(l.reduce((s,x)=>s+cost(x.p)*x.qty,0))+'\nNome:\nLocal de entrega:';window.open(waLink()+'?text='+encodeURIComponent(msg),'_blank')}
 
 /* ---------- dados ---------- */
 const fromP=p=>({id:String(p.id),name:p.name||'',price:+p.price||0,sale:+p.sale||0,category:p.category||'',desc:p.description||'',images:Array.isArray(p.images)?p.images:[]});
@@ -199,7 +217,7 @@ function cancelEdit(){if(dirty&&!confirm('Descartar as alterações ao visual?')
 async function finish(){if(!dirty||await publish())leave()}
 function openAdmin(){
  if(isAdmin){editing=true;cat='Todos';$('search').value='';$('bar').hidden=false;document.body.classList.add('editing');render();return}
- show('Acesso reservado à administração','<label>E-mail autorizado</label><input id="em" type="email" value="'+ADMIN_EMAIL+'" readonly autocomplete="username"><label>Código secreto</label><input id="pw" type="password" autocomplete="current-password" placeholder="Introduza o código de acesso"><p><button onclick="login()">Entrar e editar</button></p><small>O acesso é validado pela autenticação segura do Supabase.</small>')}
+ show('Acesso reservado à administração','<label>E-mail autorizado</label><input id="em" type="email" value="'+ADMIN_EMAIL+'" readonly autocomplete="username"><label>Palavra-passe de administração</label><input id="pw" type="password" autocomplete="current-password" placeholder="Introduza a palavra-passe"><p><button onclick="login()">Entrar e editar</button></p><small>Introduza a palavra-passe da conta administrativa. Depois de autenticado, terá acesso às restantes ferramentas de edição.</small>')}
 async function login(){try{const email=ADMIN_EMAIL;const password=$('pw').value;if(!password)throw new Error('Introduza o código de acesso.');const{data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;if((data.user?.email||'').toLowerCase()!==ADMIN_EMAIL.toLowerCase()){await db.auth.signOut();throw new Error('E-mail sem autorização.')}isAdmin=true;closeModal();await loadCloud();openAdmin()}catch(e){alert('Não foi possível entrar: '+e.message)}}
 async function logout(){await db.auth.signOut();isAdmin=false;S=clone(saved);dirty=false;leave()}
 function change(fn,redraw=true){history.push(clone(S));if(history.length>50)history.shift();fn();dirty=true;render();if(redraw)panel()}
